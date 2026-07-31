@@ -68,6 +68,11 @@ export function FilterRulesDashboard() {
       enabled: true,
     };
 
+    if (hasDuplicateRule(rules, request)) {
+      setError("That rule already exists. Use Sync in the extension to refresh it there.");
+      return;
+    }
+
     setIsSaving(true);
     setError(null);
     try {
@@ -253,6 +258,17 @@ function formatEnum(valueToFormat: string): string {
     .split("_")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+}
+
+function hasDuplicateRule(rules: FilterRule[], request: CreateFilterRuleRequest): boolean {
+  const normalizedValue = request.value.trim().toLocaleLowerCase("en-US");
+  return rules.some(
+    (rule) =>
+      rule.enabled &&
+      rule.type === request.type &&
+      rule.action === request.action &&
+      rule.normalizedValue === normalizedValue,
+  );
 }
 
 function errorMessage(caught: unknown): string {

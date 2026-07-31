@@ -6,6 +6,7 @@ import type { CleanupFunction } from "./platform-adapter";
 import {
   appendDecision,
   getRules,
+  isExtensionContextInvalidated,
   isFilteringPaused,
   isRulesStorageKey,
 } from "../storage/rule-storage";
@@ -23,8 +24,14 @@ async function bootstrap(): Promise<void> {
     return;
   }
 
-  activeRules = await getRules();
-  paused = await isFilteringPaused();
+  const initialState = await readExtensionState();
+  if (!initialState) {
+    return;
+  }
+
+  activeRules = initialState.rules;
+  paused = initialState.paused;
+  document.documentElement.dataset.aguardExtensionActive = adapter.platform;
 
   browser.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") {
@@ -32,16 +39,23 @@ async function bootstrap(): Promise<void> {
     }
 
     if (Object.keys(changes).some(isRulesStorageKey)) {
-      void refreshState();
+      void refreshStateSafely();
     }
   });
 
   startFeedObservation();
 }
 
-async function refreshState(): Promise<void> {
-  activeRules = await getRules();
-  paused = await isFilteringPaused();
+async function refreshStateSafely(): Promise<void> {
+  const state = await readExtensionState();
+  if (!state) {
+    cleanupFeedObserver?.();
+    cleanupFeedObserver = null;
+    return;
+  }
+
+  activeRules = state.rules;
+  paused = state.paused;
   document.querySelectorAll("[data-aguard-decision]").forEach((node) => {
     void adapter.restoreContent(node);
   });
@@ -75,5 +89,24 @@ async function evaluateNode(node: Element): Promise<void> {
     await adapter.applyDecision(node, record.decision);
   }
 
-  await appendDecision(record);
+  try {
+    await appendDecision(record);
+  } catch (caught) {
+    if (!isExtensionContextInvalidated(caught)) {
+      throw caught;
+    }
+  }
+}
+
+async function readExtensionState(): Promise<{ rules: FilterRule[]; paused: boolean } | null> {
+  try {
+    const [rules, pauseState] = await Promise.all([getRules(), isFilteringPaused()]);
+    return { rules, paused: pauseState };
+  } catch (caught) {
+    if (isExtensionContextInvalidated(caught)) {
+      return null;
+    }
+
+    throw caught;
+  }
 }

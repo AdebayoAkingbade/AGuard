@@ -24,7 +24,7 @@ export async function getRules(): Promise<FilterRule[]> {
 }
 
 export async function setSyncedRules(sync: ExtensionRuleSyncResponse): Promise<void> {
-  await browser.storage.local.set({
+  await writeStorageRecord({
     [STORAGE_KEYS.rules]: sync.rules,
     [STORAGE_KEYS.syncMetadata]: {
       profileId: sync.profileId,
@@ -43,7 +43,7 @@ export async function getSyncMetadata(): Promise<SyncMetadata | null> {
 
 export async function appendDecision(record: DecisionRecord): Promise<void> {
   const decisions = await getRecentDecisions();
-  await browser.storage.local.set({
+  await writeStorageRecord({
     [STORAGE_KEYS.decisions]: [record, ...decisions].slice(0, MAX_LOCAL_DECISIONS),
   });
 }
@@ -60,15 +60,39 @@ export async function isFilteringPaused(): Promise<boolean> {
 }
 
 export async function setFilteringPaused(paused: boolean): Promise<void> {
-  await browser.storage.local.set({ [STORAGE_KEYS.paused]: paused });
+  await writeStorageRecord({ [STORAGE_KEYS.paused]: paused });
 }
 
 export function isRulesStorageKey(key: string): boolean {
   return key === STORAGE_KEYS.rules || key === STORAGE_KEYS.paused;
 }
 
+export function isExtensionContextInvalidated(caught: unknown): boolean {
+  return caught instanceof Error && caught.message.includes("Extension context invalidated");
+}
+
 async function readStorageRecord(key: string): Promise<Record<string, unknown>> {
-  return browser.storage.local.get(key);
+  try {
+    return await browser.storage.local.get(key);
+  } catch (caught) {
+    if (isExtensionContextInvalidated(caught)) {
+      return {};
+    }
+
+    throw caught;
+  }
+}
+
+async function writeStorageRecord(record: Record<string, unknown>): Promise<void> {
+  try {
+    await browser.storage.local.set(record);
+  } catch (caught) {
+    if (isExtensionContextInvalidated(caught)) {
+      return;
+    }
+
+    throw caught;
+  }
 }
 
 function isFilterRuleArray(value: unknown): value is FilterRule[] {

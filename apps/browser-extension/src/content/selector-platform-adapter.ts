@@ -78,17 +78,18 @@ export class SelectorPlatformAdapter implements PlatformAdapter {
     }
 
     const discover = (node: Element) => {
-      if (discovered.has(node)) {
+      const root = this.contentRootFor(node);
+      if (discovered.has(root)) {
         return;
       }
 
-      discovered.add(node);
+      discovered.add(root);
       if (visibilityObserver) {
-        visibilityObserver.observe(node);
+        visibilityObserver.observe(root);
         return;
       }
 
-      queue(node);
+      queue(root);
     };
 
     const scan = (root: ParentNode) => {
@@ -134,17 +135,19 @@ export class SelectorPlatformAdapter implements PlatformAdapter {
   }
 
   extractContent(node: Element): ExtractedContent | null {
-    const text = normalizeWhitespace(
-      textFromSelectors(node, this.selectors.textSelectors) ?? node.textContent ?? "",
+    const root = this.contentRootFor(node);
+    const bodyText = normalizeWhitespace(
+      textFromSelectors(root, this.selectors.textSelectors) ?? root.textContent ?? "",
     );
+    const author = firstTextFromSelectors(root, this.selectors.authorSelectors);
+    const accountHandle = firstTextFromSelectors(root, this.selectors.handleSelectors);
+    const text = joinUniqueText([bodyText, author, accountHandle]);
     if (text.length < 3) {
       return null;
     }
 
-    const author = firstTextFromSelectors(node, this.selectors.authorSelectors);
-    const accountHandle = firstTextFromSelectors(node, this.selectors.handleSelectors);
     const id =
-      node.getAttribute("data-aguard-content-id") ??
+      root.getAttribute("data-aguard-content-id") ??
       stableContentFingerprint(
         `${this.platform}:${text}:${author ?? ""}:${accountHandle ?? ""}:${location.href}`,
       );
@@ -160,11 +163,15 @@ export class SelectorPlatformAdapter implements PlatformAdapter {
   }
 
   applyDecision(node: Element, decision: FilterDecision): Promise<void> {
-    return applyDomDecision(node, decision);
+    return applyDomDecision(this.contentRootFor(node), decision);
   }
 
   restoreContent(node: Element): Promise<void> {
-    return restoreDomNode(node);
+    return restoreDomNode(this.contentRootFor(node));
+  }
+
+  private contentRootFor(node: Element): Element {
+    return closestMatchingSelector(node, this.selectors.contentRootSelectors) ?? node;
   }
 }
 
@@ -226,6 +233,27 @@ function matchesAnySelector(node: Element, selectors: readonly string[]): boolea
   });
 }
 
+function closestMatchingSelector(node: Element, selectors: readonly string[]): Element | null {
+  for (const selector of selectors) {
+    try {
+      const closest = node.closest(selector);
+      if (closest) {
+        return closest;
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  return null;
+}
+
 function normalizeWhitespace(input: string): string {
   return input.replace(/\s+/g, " ").trim();
+}
+
+function joinUniqueText(parts: readonly (string | undefined)[]): string {
+  return Array.from(
+    new Set(parts.map((part) => normalizeWhitespace(part ?? "")).filter(Boolean)),
+  ).join(" ");
 }

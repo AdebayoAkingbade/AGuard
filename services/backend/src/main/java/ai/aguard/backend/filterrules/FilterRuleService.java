@@ -57,6 +57,19 @@ public class FilterRuleService {
             throw new IllegalArgumentException("Rule value must contain searchable text.");
         }
 
+        boolean enabled = request.enabled() == null || request.enabled();
+        if (
+            enabled &&
+            ruleRepository.existsByProfileIdAndTypeAndNormalizedValueAndActionAndEnabledTrue(
+                profile.getId(),
+                request.type(),
+                normalizedValue,
+                request.action()
+            )
+        ) {
+            throw new IllegalArgumentException("An enabled rule already exists for this type, value, and action.");
+        }
+
         FilterRuleEntity entity = new FilterRuleEntity(
             UUID.randomUUID(),
             profile,
@@ -66,7 +79,7 @@ public class FilterRuleService {
             request.action(),
             request.threshold(),
             request.priority() == null ? DEFAULT_PRIORITY : request.priority(),
-            request.enabled() == null || request.enabled()
+            enabled
         );
         entity.setPlatformScope(new LinkedHashSet<>(request.platformScope() == null ? List.of() : request.platformScope()));
         entity.setLanguageScope(new LinkedHashSet<>(request.languageScope() == null ? List.of() : request.languageScope()));

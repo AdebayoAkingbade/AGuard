@@ -2,7 +2,12 @@ import { RefreshCcw, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import browser from "webextension-polyfill";
-import { getRules, getSyncMetadata, type SyncMetadata } from "../storage/rule-storage";
+import {
+  getRules,
+  getSyncMetadata,
+  isExtensionContextInvalidated,
+  type SyncMetadata,
+} from "../storage/rule-storage";
 import "../popup/popup.css";
 
 function Options() {
@@ -10,9 +15,11 @@ function Options() {
   const [metadata, setMetadata] = useState<SyncMetadata | null>(null);
 
   async function refresh() {
-    const [rules, syncMetadata] = await Promise.all([getRules(), getSyncMetadata()]);
-    setRuleCount(rules.length);
-    setMetadata(syncMetadata);
+    await ignoreInvalidatedContext(async () => {
+      const [rules, syncMetadata] = await Promise.all([getRules(), getSyncMetadata()]);
+      setRuleCount(rules.length);
+      setMetadata(syncMetadata);
+    });
   }
 
   useEffect(() => {
@@ -20,8 +27,10 @@ function Options() {
   }, []);
 
   async function syncRules() {
-    await browser.runtime.sendMessage({ type: "AGUARD_SYNC_RULES" });
-    await refresh();
+    await ignoreInvalidatedContext(async () => {
+      await browser.runtime.sendMessage({ type: "AGUARD_SYNC_RULES" });
+      await refresh();
+    });
   }
 
   return (
@@ -51,4 +60,14 @@ function Options() {
 const root = document.getElementById("root");
 if (root) {
   createRoot(root).render(<Options />);
+}
+
+async function ignoreInvalidatedContext(action: () => Promise<void>): Promise<void> {
+  try {
+    await action();
+  } catch (caught) {
+    if (!isExtensionContextInvalidated(caught)) {
+      throw caught;
+    }
+  }
 }

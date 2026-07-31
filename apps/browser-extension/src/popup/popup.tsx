@@ -6,6 +6,7 @@ import {
   getRecentDecisions,
   getRules,
   getSyncMetadata,
+  isExtensionContextInvalidated,
   isFilteringPaused,
   setFilteringPaused,
   type SyncMetadata,
@@ -19,16 +20,18 @@ function Popup() {
   const [metadata, setMetadata] = useState<SyncMetadata | null>(null);
 
   async function refresh() {
-    const [rules, decisions, pauseState, syncMetadata] = await Promise.all([
-      getRules(),
-      getRecentDecisions(),
-      isFilteringPaused(),
-      getSyncMetadata(),
-    ]);
-    setRuleCount(rules.length);
-    setDecisionCount(decisions.length);
-    setPaused(pauseState);
-    setMetadata(syncMetadata);
+    await ignoreInvalidatedContext(async () => {
+      const [rules, decisions, pauseState, syncMetadata] = await Promise.all([
+        getRules(),
+        getRecentDecisions(),
+        isFilteringPaused(),
+        getSyncMetadata(),
+      ]);
+      setRuleCount(rules.length);
+      setDecisionCount(decisions.length);
+      setPaused(pauseState);
+      setMetadata(syncMetadata);
+    });
   }
 
   useEffect(() => {
@@ -36,13 +39,17 @@ function Popup() {
   }, []);
 
   async function togglePause() {
-    await setFilteringPaused(!paused);
-    await refresh();
+    await ignoreInvalidatedContext(async () => {
+      await setFilteringPaused(!paused);
+      await refresh();
+    });
   }
 
   async function syncRules() {
-    await browser.runtime.sendMessage({ type: "AGUARD_SYNC_RULES" });
-    await refresh();
+    await ignoreInvalidatedContext(async () => {
+      await browser.runtime.sendMessage({ type: "AGUARD_SYNC_RULES" });
+      await refresh();
+    });
   }
 
   return (
@@ -82,4 +89,14 @@ function Popup() {
 const root = document.getElementById("root");
 if (root) {
   createRoot(root).render(<Popup />);
+}
+
+async function ignoreInvalidatedContext(action: () => Promise<void>): Promise<void> {
+  try {
+    await action();
+  } catch (caught) {
+    if (!isExtensionContextInvalidated(caught)) {
+      throw caught;
+    }
+  }
 }
