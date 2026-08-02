@@ -53,3 +53,8 @@ uvicorn app.main:app --reload
 6. Decisions are stored locally with content hashes and explanation codes.
 
 Architecture details are in [initial-architecture.md](/Users/akingbacrown/Desktop/personal/a_filter/docs/architecture/initial-architecture.md).
+
+## Public Release Planning
+
+- [Public launch runbook](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/public-launch.md)
+- [Open-core licensing architecture](/Users/akingbacrown/Desktop/personal/a_filter/docs/licensing/open-core-architecture.md)

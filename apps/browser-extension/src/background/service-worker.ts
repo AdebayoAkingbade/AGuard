@@ -9,7 +9,9 @@ interface RuntimeMessage {
   type?: string;
 }
 
-const client = createAguardApiClient({ baseUrl: DEFAULT_API_BASE_URL });
+const client = createAguardApiClient({
+  baseUrl: extensionApiBaseUrl(),
+});
 
 browser.runtime.onInstalled.addListener(() => {
   void browser.alarms.create(SYNC_ALARM, { periodInMinutes: 15 });
@@ -42,4 +44,11 @@ async function syncRules(): Promise<{ ok: boolean; error?: string }> {
   } catch (caught) {
     return { ok: false, error: caught instanceof Error ? caught.message : "Rule sync failed." };
   }
+}
+
+function extensionApiBaseUrl(): string {
+  const configuredBaseUrl: unknown = import.meta.env.VITE_AGUARD_API_BASE_URL;
+  return typeof configuredBaseUrl === "string" && configuredBaseUrl.length > 0
+    ? configuredBaseUrl
+    : DEFAULT_API_BASE_URL;
 }
