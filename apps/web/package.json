@@ -14,6 +14,7 @@
   "dependencies": {
     "@aguard/api-client": "workspace:*",
     "@aguard/domain": "workspace:*",
+    "@aguard/security": "workspace:*",
     "lucide-react": "^0.468.0",
     "next": "16.2.11",
     "react": "^19.1.0",

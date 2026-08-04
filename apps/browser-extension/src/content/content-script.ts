@@ -10,6 +10,7 @@ import {
   isFilteringPaused,
   isRulesStorageKey,
 } from "../storage/rule-storage";
+import { isSensitiveSurface } from "./sensitive-surfaces";
 
 const adapter = selectPlatformAdapter(new URL(location.href));
 let processedNodes: WeakSet<Element> = new WeakSet();
@@ -20,6 +21,10 @@ let cleanupFeedObserver: CleanupFunction | null = null;
 void bootstrap();
 
 async function bootstrap(): Promise<void> {
+  if (isSensitiveSurface(new URL(location.href))) {
+    return;
+  }
+
   if (!adapter.canHandle(new URL(location.href))) {
     return;
   }

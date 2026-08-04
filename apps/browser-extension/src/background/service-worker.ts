@@ -1,5 +1,12 @@
 import { createAguardApiClient } from "@aguard/api-client";
 import browser from "webextension-polyfill";
+import {
+  getExtensionAccessToken,
+  getExtensionAuthSnapshot,
+  isExtensionAuthEnabled,
+  loginWithExtension,
+  logoutExtension,
+} from "../auth/extension-auth";
 import { setSyncedRules } from "../storage/rule-storage";
 
 const DEFAULT_API_BASE_URL = "http://localhost:8080";
@@ -11,6 +18,7 @@ interface RuntimeMessage {
 
 const client = createAguardApiClient({
   baseUrl: extensionApiBaseUrl(),
+  accessToken: () => getExtensionAccessToken(),
 });
 
 browser.runtime.onInstalled.addListener(() => {
@@ -25,7 +33,23 @@ browser.alarms.onAlarm.addListener((alarm) => {
 });
 
 browser.runtime.onMessage.addListener((message: unknown) => {
-  if (isRuntimeMessage(message) && message.type === "AGUARD_SYNC_RULES") {
+  if (!isRuntimeMessage(message)) {
+    return undefined;
+  }
+
+  if (message.type === "AGUARD_AUTH_STATE") {
+    return getExtensionAuthSnapshot();
+  }
+
+  if (message.type === "AGUARD_LOGIN") {
+    return loginWithExtension();
+  }
+
+  if (message.type === "AGUARD_LOGOUT") {
+    return logoutExtension();
+  }
+
+  if (message.type === "AGUARD_SYNC_RULES") {
     return syncRules();
   }
 
@@ -38,6 +62,10 @@ function isRuntimeMessage(message: unknown): message is RuntimeMessage {
 
 async function syncRules(): Promise<{ ok: boolean; error?: string }> {
   try {
+    if (isExtensionAuthEnabled() && !(await getExtensionAccessToken())) {
+      return { ok: false, error: "Sign in to sync rules." };
+    }
+
     const sync = await client.getExtensionRules();
     await setSyncedRules(sync);
     return { ok: true };

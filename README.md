@@ -57,4 +57,12 @@ Architecture details are in [initial-architecture.md](/Users/akingbacrown/Deskto
 ## Public Release Planning
 
 - [Public launch runbook](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/public-launch.md)
+- [SaaS deployment runbook](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/saas-deployment.md)
+- [Production environment reference](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/production-env-reference.md)
+- [Chrome Web Store review package](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/chrome-web-store-review.md)
+- [Chrome Web Store listing assets](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/store-listing-assets.md)
+- [Public privacy policy draft](/Users/akingbacrown/Desktop/personal/a_filter/docs/privacy/public-privacy-policy-draft.md)
+- [Production security readiness review](/Users/akingbacrown/Desktop/personal/a_filter/docs/security/production-readiness-review.md)
+- [Private beta plan](/Users/akingbacrown/Desktop/personal/a_filter/docs/qa/private-beta-plan.md)
 - [Open-core licensing architecture](/Users/akingbacrown/Desktop/personal/a_filter/docs/licensing/open-core-architecture.md)
+- [Legal review packet](/Users/akingbacrown/Desktop/personal/a_filter/docs/legal/legal-review-packet.md)

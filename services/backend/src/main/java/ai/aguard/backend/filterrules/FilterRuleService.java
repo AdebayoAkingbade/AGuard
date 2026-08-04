@@ -1,5 +1,6 @@
 package ai.aguard.backend.filterrules;
 
+import ai.aguard.backend.common.AuthenticatedUser;
 import ai.aguard.backend.common.CurrentUserProvider;
 import java.time.Instant;
 import java.util.LinkedHashSet;
@@ -40,8 +41,8 @@ public class FilterRuleService {
 
     @Transactional
     public List<FilterRuleResponse> listRules() {
-        UUID userId = currentUserProvider.currentUser().userId();
-        FilterProfileEntity profile = ensureActiveProfile(userId);
+        AuthenticatedUser user = currentUserProvider.currentUser();
+        FilterProfileEntity profile = ensureActiveProfile(user);
         return ruleRepository.findByProfileIdOrderByPriorityDescUpdatedAtDesc(profile.getId())
             .stream()
             .map(FilterRuleMapper::toResponse)
@@ -50,8 +51,9 @@ public class FilterRuleService {
 
     @Transactional
     public FilterRuleResponse createRule(CreateFilterRuleRequest request) {
-        UUID userId = currentUserProvider.currentUser().userId();
-        FilterProfileEntity profile = ensureActiveProfile(userId);
+        AuthenticatedUser user = currentUserProvider.currentUser();
+        UUID userId = user.userId();
+        FilterProfileEntity profile = ensureActiveProfile(user);
         String normalizedValue = TextNormalizer.normalizeRuleValue(request.value());
         if (normalizedValue.isBlank()) {
             throw new IllegalArgumentException("Rule value must contain searchable text.");
@@ -124,8 +126,8 @@ public class FilterRuleService {
 
     @Transactional
     public ExtensionRuleSyncResponse extensionRules() {
-        UUID userId = currentUserProvider.currentUser().userId();
-        FilterProfileEntity profile = ensureActiveProfile(userId);
+        AuthenticatedUser user = currentUserProvider.currentUser();
+        FilterProfileEntity profile = ensureActiveProfile(user);
         List<FilterRuleResponse> rules = ruleRepository.findByProfileIdAndEnabledTrueOrderByPriorityDescUpdatedAtDesc(
                 profile.getId()
             )
@@ -138,8 +140,9 @@ public class FilterRuleService {
 
     @Transactional
     public void recordDecision(DecisionReceiptRequest request) {
-        UUID userId = currentUserProvider.currentUser().userId();
-        FilterProfileEntity profile = ensureActiveProfile(userId);
+        AuthenticatedUser user = currentUserProvider.currentUser();
+        UUID userId = user.userId();
+        FilterProfileEntity profile = ensureActiveProfile(user);
         decisionRepository.save(userId, profile.getId(), request, Instant.now());
         LOGGER.info(
             "filter_decision_received userId={} platform={} action={} matchedRuleCount={} explanationCode={} latencyMs={}",
@@ -152,14 +155,15 @@ public class FilterRuleService {
         );
     }
 
-    private FilterProfileEntity ensureActiveProfile(UUID userId) {
+    private FilterProfileEntity ensureActiveProfile(AuthenticatedUser authenticatedUser) {
+        UUID userId = authenticatedUser.userId();
         return profileRepository.findFirstByUserIdAndActiveTrueOrderByCreatedAtAsc(userId)
             .orElseGet(() -> {
                 AppUserEntity user = userRepository.findById(userId)
                     .orElseGet(() -> userRepository.save(new AppUserEntity(
                         userId,
-                        "dev+" + userId + "@aguard.local",
-                        "Development User"
+                        authenticatedUser.email(),
+                        authenticatedUser.displayName()
                     )));
                 return profileRepository.save(new FilterProfileEntity(UUID.randomUUID(), user, "Default"));
             });

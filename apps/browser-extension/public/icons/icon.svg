@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title>AGuard AI shield icon</title>
+  <rect x="16" y="16" width="96" height="96" rx="22" fill="#12b76a" />
+  <path
+    d="M64 22 94 34v25c0 24.5-12.5 39.7-30 47-17.5-7.3-30-22.5-30-47V34l30-12Z"
+    fill="#062c1d"
+    opacity=".96"
+  />
+  <path
+    d="M64 34 84 42v17c0 16.3-8.2 26.9-20 32.4C52.2 85.9 44 75.3 44 59V42l20-8Z"
+    fill="#12b76a"
+  />
+  <path
+    d="m56.7 62.2 5.3 5.3 11.9-15.2"
+    fill="none"
+    stroke="#062c1d"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="8"
+  />
+</svg>

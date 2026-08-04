@@ -63,6 +63,8 @@ Required backend environment changes:
 ```bash
 AGUARD_DEV_PRINCIPAL_ENABLED=false
 AGUARD_CORS_ALLOWED_ORIGINS=https://app.aguard.ai,chrome-extension://<published-extension-id>
+SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=https://<issuer>
+SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES=https://api.aguard.ai
 DATABASE_URL=jdbc:postgresql://<prod-host>:5432/aguard
 DATABASE_USERNAME=<prod-user>
 DATABASE_PASSWORD=<prod-password>
@@ -80,10 +82,14 @@ pnpm check
 pnpm build
 ```
 
-Build the Chrome extension against the production API:
+Build the Chrome extension against the production API and identity provider:
 
 ```bash
-VITE_AGUARD_API_BASE_URL=https://api.aguard.ai pnpm --filter @aguard/browser-extension build
+VITE_AGUARD_API_BASE_URL=https://api.aguard.ai \
+VITE_AGUARD_AUTH_ISSUER=https://<tenant>.<region>.auth0.com/ \
+VITE_AGUARD_AUTH_CLIENT_ID=<extension-client-id> \
+VITE_AGUARD_AUTH_AUDIENCE=https://api.aguard.ai \
+pnpm --filter @aguard/browser-extension build
 ```
 
 Package the extension:
@@ -133,7 +139,25 @@ That supports filtering across many platforms, but it increases privacy-review s
 - broad permissions with very clear in-product disclosure and consent; or
 - narrower platform permissions, such as X and YouTube first.
 
+Recommended first beta posture:
+
+```text
+Support X first, keep YouTube behind a tested adapter flag, and avoid claiming all-site filtering until sensitive-surface exclusions are proven.
+```
+
 The production API host permission is build-time configurable through `VITE_AGUARD_API_BASE_URL`.
+
+## Detailed Release Documents
+
+- [SaaS deployment runbook](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/saas-deployment.md)
+- [Production environment reference](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/production-env-reference.md)
+- [Chrome Web Store review package](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/chrome-web-store-review.md)
+- [Chrome Web Store listing assets](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/store-listing-assets.md)
+- [Public privacy policy draft](/Users/akingbacrown/Desktop/personal/a_filter/docs/privacy/public-privacy-policy-draft.md)
+- [Production security readiness review](/Users/akingbacrown/Desktop/personal/a_filter/docs/security/production-readiness-review.md)
+- [Private beta plan](/Users/akingbacrown/Desktop/personal/a_filter/docs/qa/private-beta-plan.md)
+- [Open-core licensing architecture](/Users/akingbacrown/Desktop/personal/a_filter/docs/licensing/open-core-architecture.md)
+- [Legal review packet](/Users/akingbacrown/Desktop/personal/a_filter/docs/legal/legal-review-packet.md)
 
 ## Release Gates
 

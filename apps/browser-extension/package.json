@@ -13,6 +13,7 @@
   "dependencies": {
     "@aguard/api-client": "workspace:*",
     "@aguard/domain": "workspace:*",
+    "@aguard/security": "workspace:*",
     "lucide-react": "^0.468.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

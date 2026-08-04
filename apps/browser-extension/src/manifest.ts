@@ -12,6 +12,12 @@ const manifest: ManifestV3Export = {
   version: "0.1.0",
   description: "Privacy-first local content filtering.",
   action: {
+    default_icon: {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png",
+    },
     default_popup: "src/popup/popup.html",
     default_title: "AGuard AI",
   },
@@ -26,16 +32,29 @@ const manifest: ManifestV3Export = {
       run_at: "document_idle",
     },
   ],
-  host_permissions: [hostPermissionFor(process.env.VITE_AGUARD_API_BASE_URL)],
+  icons: {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png",
+  },
+  host_permissions: hostPermissionsFor([
+    process.env.VITE_AGUARD_API_BASE_URL,
+    process.env.VITE_AGUARD_AUTH_ISSUER,
+  ]),
   options_page: "src/options/options.html",
-  permissions: ["alarms", "storage"],
+  permissions: ["alarms", "identity", "storage"],
 };
 
 export default manifest;
 
-function hostPermissionFor(apiBaseUrl: string | undefined): string {
+function hostPermissionsFor(urls: readonly (string | undefined)[]): string[] {
+  return Array.from(new Set(urls.map(hostPermissionFor)));
+}
+
+function hostPermissionFor(url: string | undefined): string {
   try {
-    return `${new URL(apiBaseUrl ?? DEFAULT_API_BASE_URL).origin}/*`;
+    return `${new URL(url ?? DEFAULT_API_BASE_URL).origin}/*`;
   } catch {
     return `${new URL(DEFAULT_API_BASE_URL).origin}/*`;
   }

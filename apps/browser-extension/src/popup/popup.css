@@ -62,6 +62,29 @@ button {
   font-size: 0.78rem;
 }
 
+.auth-status {
+  background: #eef4ff;
+  border: 1px solid #c7d7fe;
+  border-radius: 8px;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem;
+}
+
+.auth-status span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  background: #fff1f0;
+  border: 1px solid #fecdca;
+  border-radius: 8px;
+  color: #b42318;
+  padding: 0.65rem;
+}
+
 .primary {
   background: var(--primary);
   border-color: var(--primary);
@@ -74,5 +97,10 @@ button {
     --border: #303847;
     --foreground: #eff3f8;
     --muted: #aeb8c8;
+  }
+
+  .auth-status {
+    background: #1d2939;
+    border-color: #344054;
   }
 }

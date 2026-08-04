@@ -6,6 +6,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   EyeOff,
+  LogIn,
+  LogOut,
   PauseCircle,
   Plus,
   RefreshCcw,
@@ -14,6 +16,7 @@ import {
 } from "lucide-react";
 import type { FormEvent } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { createWebAuthClient, type AuthSnapshot } from "../auth/web-auth-client";
 
 const actionOptions: FilterAction[] = ["BLOCK", "BLUR", "WARN", "SHOW_LESS", "ALLOW"];
 const typeOptions: RuleType[] = ["KEYWORD", "PHRASE", "HASHTAG", "ACCOUNT", "DOMAIN", "REGEX"];
@@ -26,26 +29,39 @@ export function FilterRulesDashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const auth = useMemo(() => createWebAuthClient(), []);
+  const [authSnapshot, setAuthSnapshot] = useState<AuthSnapshot>(() => auth.snapshot());
 
   const client = useMemo(
     () =>
       createAguardApiClient({
         baseUrl: process.env.NEXT_PUBLIC_AGUARD_API_BASE_URL ?? "http://localhost:8080",
+        accessToken: () => auth.accessToken(),
       }),
-    [],
+    [auth],
   );
 
   const loadRules = useCallback(async () => {
+    const snapshot = auth.snapshot();
+    setAuthSnapshot(snapshot);
+    if (snapshot.enabled && !snapshot.authenticated) {
+      setRules([]);
+      setIsLoading(false);
+      setError(null);
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
     try {
       setRules(await client.listFilterRules());
     } catch (caught) {
       setError(errorMessage(caught));
+      setAuthSnapshot(auth.snapshot());
     } finally {
       setIsLoading(false);
     }
-  }, [client]);
+  }, [auth, client]);
 
   useEffect(() => {
     void loadRules();
@@ -96,6 +112,21 @@ export function FilterRulesDashboard() {
     }
   }
 
+  async function signIn() {
+    setError(null);
+    try {
+      await auth.login();
+    } catch (caught) {
+      setError(errorMessage(caught));
+    }
+  }
+
+  function signOut() {
+    auth.logout();
+  }
+
+  const canManageRules = !authSnapshot.enabled || authSnapshot.authenticated;
+
   return (
     <div className="app-shell">
       <aside className="sidebar" aria-label="AGuard navigation">
@@ -128,6 +159,19 @@ export function FilterRulesDashboard() {
             <h1>Filter Rules</h1>
           </div>
           <div className="toolbar">
+            {authSnapshot.enabled ? (
+              authSnapshot.authenticated ? (
+                <button className="button-secondary" type="button" onClick={signOut}>
+                  <LogOut size={16} aria-hidden="true" />
+                  Sign out
+                </button>
+              ) : (
+                <button className="button-primary" type="button" onClick={() => void signIn()}>
+                  <LogIn size={16} aria-hidden="true" />
+                  Sign in
+                </button>
+              )
+            ) : null}
             <span className="pill">
               <CheckCircle2 size={15} aria-hidden="true" />
               Local-first
@@ -143,6 +187,15 @@ export function FilterRulesDashboard() {
           <span>{rules.length} rules</span>
           <span>Cloud analysis off</span>
           <span>Profile: Default</span>
+          {authSnapshot.enabled ? (
+            <span>
+              {authSnapshot.authenticated
+                ? `Signed in${authSnapshot.profile.email ? ` as ${authSnapshot.profile.email}` : ""}`
+                : "Sign in required"}
+            </span>
+          ) : (
+            <span>Development auth</span>
+          )}
         </div>
 
         {error ? (
@@ -151,88 +204,104 @@ export function FilterRulesDashboard() {
           </div>
         ) : null}
 
-        <div className="content-grid">
-          <section className="panel" aria-labelledby="new-rule-title">
-            <h2 id="new-rule-title">New Rule</h2>
-            <form className="form-grid" onSubmit={(event) => void submitRule(event)}>
-              <div className="field">
-                <label htmlFor="rule-type">Type</label>
-                <select
-                  id="rule-type"
-                  value={type}
-                  onChange={(event) => setType(event.currentTarget.value as RuleType)}
-                >
-                  {typeOptions.map((option) => (
-                    <option key={option} value={option}>
-                      {formatEnum(option)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="field">
-                <label htmlFor="rule-value">Value</label>
-                <input
-                  id="rule-value"
-                  maxLength={512}
-                  onChange={(event) => setValue(event.currentTarget.value)}
-                  placeholder="Andrew Tate"
-                  value={value}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="rule-action">Action</label>
-                <select
-                  id="rule-action"
-                  value={action}
-                  onChange={(event) => setAction(event.currentTarget.value as FilterAction)}
-                >
-                  {actionOptions.map((option) => (
-                    <option key={option} value={option}>
-                      {formatEnum(option)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <button className="button-primary" disabled={isSaving} type="submit">
-                <Plus size={16} aria-hidden="true" />
-                {isSaving ? "Saving" : "Add Rule"}
-              </button>
-            </form>
+        {authSnapshot.enabled && !authSnapshot.authenticated ? (
+          <section className="panel auth-panel" aria-labelledby="signin-title">
+            <h2 id="signin-title">Sign in to manage rules</h2>
+            <p>
+              AGuard needs your account token to sync rules with the hosted API. Local filtering
+              still happens in the browser after the extension syncs your rules.
+            </p>
+            <button className="button-primary" type="button" onClick={() => void signIn()}>
+              <LogIn size={16} aria-hidden="true" />
+              Sign in
+            </button>
           </section>
+        ) : null}
 
-          <section className="panel" aria-labelledby="rules-title">
-            <h2 id="rules-title">Active Rules</h2>
-            {isLoading ? (
-              <div className="empty-state">Loading rules</div>
-            ) : rules.length === 0 ? (
-              <div className="empty-state">No rules yet</div>
-            ) : (
-              <div className="rules-list">
-                {rules.map((rule) => (
-                  <article className="rule-row" key={rule.id}>
-                    <div>
-                      <div className="rule-value">{rule.value}</div>
-                      <div className="rule-meta">
-                        <span>{formatEnum(rule.type)}</span>
-                        <span>{formatEnum(rule.action)}</span>
-                        <span>Priority {rule.priority}</span>
+        {canManageRules ? (
+          <div className="content-grid">
+            <section className="panel" aria-labelledby="new-rule-title">
+              <h2 id="new-rule-title">New Rule</h2>
+              <form className="form-grid" onSubmit={(event) => void submitRule(event)}>
+                <div className="field">
+                  <label htmlFor="rule-type">Type</label>
+                  <select
+                    id="rule-type"
+                    value={type}
+                    onChange={(event) => setType(event.currentTarget.value as RuleType)}
+                  >
+                    {typeOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {formatEnum(option)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="rule-value">Value</label>
+                  <input
+                    id="rule-value"
+                    maxLength={512}
+                    onChange={(event) => setValue(event.currentTarget.value)}
+                    placeholder="Andrew Tate"
+                    value={value}
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="rule-action">Action</label>
+                  <select
+                    id="rule-action"
+                    value={action}
+                    onChange={(event) => setAction(event.currentTarget.value as FilterAction)}
+                  >
+                    {actionOptions.map((option) => (
+                      <option key={option} value={option}>
+                        {formatEnum(option)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <button className="button-primary" disabled={isSaving} type="submit">
+                  <Plus size={16} aria-hidden="true" />
+                  {isSaving ? "Saving" : "Add Rule"}
+                </button>
+              </form>
+            </section>
+
+            <section className="panel" aria-labelledby="rules-title">
+              <h2 id="rules-title">Active Rules</h2>
+              {isLoading ? (
+                <div className="empty-state">Loading rules</div>
+              ) : rules.length === 0 ? (
+                <div className="empty-state">No rules yet</div>
+              ) : (
+                <div className="rules-list">
+                  {rules.map((rule) => (
+                    <article className="rule-row" key={rule.id}>
+                      <div>
+                        <div className="rule-value">{rule.value}</div>
+                        <div className="rule-meta">
+                          <span>{formatEnum(rule.type)}</span>
+                          <span>{formatEnum(rule.action)}</span>
+                          <span>Priority {rule.priority}</span>
+                        </div>
                       </div>
-                    </div>
-                    <button
-                      aria-label={`Delete rule ${rule.value}`}
-                      className="button-danger"
-                      onClick={() => void deleteRule(rule.id)}
-                      title="Delete rule"
-                      type="button"
-                    >
-                      <Trash2 size={16} aria-hidden="true" />
-                    </button>
-                  </article>
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
+                      <button
+                        aria-label={`Delete rule ${rule.value}`}
+                        className="button-danger"
+                        onClick={() => void deleteRule(rule.id)}
+                        title="Delete rule"
+                        type="button"
+                      >
+                        <Trash2 size={16} aria-hidden="true" />
+                      </button>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        ) : null}
 
         <section className="panel" aria-labelledby="privacy-title">
           <h2 id="privacy-title">Privacy Status</h2>

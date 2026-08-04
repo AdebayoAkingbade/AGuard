@@ -1,12 +1,14 @@
 package ai.aguard.backend.config;
 
 import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -17,7 +19,12 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http, DevPrincipalFilter devPrincipalFilter) throws Exception {
+    SecurityFilterChain apiSecurity(
+        HttpSecurity http,
+        DevPrincipalFilter devPrincipalFilter,
+        JwtAuthenticatedUserConverter jwtAuthenticatedUserConverter,
+        ObjectProvider<JwtDecoder> jwtDecoder
+    ) throws Exception {
         http
             .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
             .cors(Customizer.withDefaults())
@@ -29,6 +36,14 @@ public class SecurityConfig {
                 .anyRequest().authenticated()
             )
             .addFilterBefore(devPrincipalFilter, AnonymousAuthenticationFilter.class);
+
+        JwtDecoder decoder = jwtDecoder.getIfAvailable();
+        if (decoder != null) {
+            http.oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
+                .decoder(decoder)
+                .jwtAuthenticationConverter(jwtAuthenticatedUserConverter)
+            ));
+        }
 
         return http.build();
     }

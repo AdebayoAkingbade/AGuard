@@ -193,6 +193,39 @@ h1 {
   margin: 0 0 0.85rem;
 }
 
+.auth-panel,
+.callback-panel {
+  align-content: start;
+  display: grid;
+  gap: 0.85rem;
+  max-width: 44rem;
+}
+
+.auth-panel p,
+.callback-panel p {
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.auth-panel button,
+.callback-panel button {
+  width: fit-content;
+}
+
+.callback-shell {
+  align-items: center;
+  display: grid;
+  min-height: 100vh;
+  padding: 1rem;
+  place-items: center;
+}
+
+.callback-panel h1 {
+  font-size: 1.6rem;
+  margin: 0;
+}
+
 .form-grid {
   display: grid;
   gap: 0.75rem;

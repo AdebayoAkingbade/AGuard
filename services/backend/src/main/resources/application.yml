@@ -21,6 +21,10 @@ aguard:
   security:
     dev-principal-enabled: ${AGUARD_DEV_PRINCIPAL_ENABLED:true}
     dev-user-id: ${AGUARD_DEV_USER_ID:018f51c4-5ae7-7b99-8d61-70a0671b2f3c}
+    user-id-claim: ${AGUARD_JWT_USER_ID_CLAIM:aguard_user_id}
+    email-claim: ${AGUARD_JWT_EMAIL_CLAIM:email}
+    display-name-claim: ${AGUARD_JWT_DISPLAY_NAME_CLAIM:name}
+    roles-claim: ${AGUARD_JWT_ROLES_CLAIM:roles}
   cors:
     allowed-origins: ${AGUARD_CORS_ALLOWED_ORIGINS:http://localhost:3000,chrome-extension://local-development}
 
