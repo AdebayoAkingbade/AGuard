@@ -136,6 +136,10 @@ function createNotice(decision: FilterDecision, title: string): HTMLElement {
   host.dataset.aguardRoot = "true";
   const shadow = host.attachShadow({ mode: "open" });
   const wrapper = document.createElement("div");
+  const header = document.createElement("div");
+  const mark = document.createElement("span");
+  const copy = document.createElement("div");
+  const badge = document.createElement("span");
   const heading = document.createElement("strong");
   const reason = document.createElement("span");
   const actions = document.createElement("div");
@@ -149,31 +153,75 @@ function createNotice(decision: FilterDecision, title: string): HTMLElement {
       min-height: 3rem;
     }
     [data-aguard-notice] {
-      align-items: center;
-      background: #111827;
-      border: 1px solid rgba(148, 163, 184, 0.34);
+      background:
+        linear-gradient(135deg, rgba(18, 183, 106, 0.18), rgba(20, 110, 245, 0.1)),
+        #101828;
+      border: 1px solid rgba(18, 183, 106, 0.35);
       border-radius: 8px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 16px 42px rgba(15, 23, 42, 0.25);
       box-sizing: border-box;
       color: #ffffff;
       display: grid;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      gap: 0.5rem;
+      gap: 0.7rem;
       height: 100%;
       justify-items: start;
       letter-spacing: 0;
       min-height: 3rem;
-      padding: 0.85rem;
+      overflow: hidden;
+      padding: 0.9rem;
+      position: relative;
       width: 100%;
+    }
+    [data-aguard-notice]::before {
+      background: #12b76a;
+      content: "";
+      inset: 0 auto 0 0;
+      position: absolute;
+      width: 4px;
+    }
+    [data-aguard-header] {
+      align-items: center;
+      display: flex;
+      gap: 0.65rem;
+      min-width: 0;
+      width: 100%;
+    }
+    [data-aguard-mark] {
+      align-items: center;
+      background: #12b76a;
+      border-radius: 8px;
+      color: #062c1d;
+      display: inline-flex;
+      flex: 0 0 auto;
+      font-size: 0.84rem;
+      font-weight: 900;
+      height: 2.15rem;
+      justify-content: center;
+      width: 2.15rem;
+    }
+    [data-aguard-copy] {
+      display: grid;
+      gap: 0.16rem;
+      min-width: 0;
+    }
+    [data-aguard-badge] {
+      color: #a6f4c5;
+      font-size: 0.7rem;
+      font-weight: 850;
+      line-height: 1.1;
+      text-transform: uppercase;
     }
     strong {
       font-size: 0.9rem;
       line-height: 1.2;
+      overflow-wrap: anywhere;
     }
     span {
       color: #d0d5dd;
       font-size: 0.78rem;
       line-height: 1.35;
+      overflow-wrap: anywhere;
     }
     [data-aguard-actions] {
       display: flex;
@@ -184,24 +232,42 @@ function createNotice(decision: FilterDecision, title: string): HTMLElement {
     }
     button {
       background: #ffffff;
-      border: 0;
+      border: 1px solid rgba(255, 255, 255, 0.72);
       border-radius: 6px;
       color: #101828;
       cursor: pointer;
       font: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
       min-height: 2rem;
       padding: 0.35rem 0.65rem;
+    }
+    button:last-child {
+      background: #12b76a;
+      border-color: #12b76a;
+      color: #062c1d;
     }
     button:hover {
       background: #e5e7eb;
     }
+    button:last-child:hover {
+      background: #32d583;
+    }
   `;
 
+  mark.dataset.aguardMark = "true";
+  mark.textContent = "A";
+  badge.dataset.aguardBadge = "true";
+  badge.textContent = "Local rule";
   heading.textContent = `AGuard ${title}`;
   reason.textContent = decision.explanationText ?? decision.explanationCode;
+  copy.dataset.aguardCopy = "true";
+  copy.append(badge, heading, reason);
+  header.dataset.aguardHeader = "true";
+  header.append(mark, copy);
   actions.dataset.aguardActions = "true";
   wrapper.dataset.aguardNotice = "true";
-  wrapper.append(heading, reason, actions);
+  wrapper.append(header, actions);
   shadow.append(style, wrapper);
   return host;
 }
@@ -333,6 +399,7 @@ function createCompactConsole(): HTMLElement {
 function createDrawerConsole(): HTMLElement {
   const shell = createElement("section", "panel drawer");
   const header = createElement("div", "drawer-header");
+  const mark = createElement("div", "mark", "A");
   const copy = createElement("div", "copy");
   const title = createElement("strong", undefined, "Filtered posts");
   const meta = createElement("span", undefined, filteredSummary());
@@ -341,7 +408,7 @@ function createDrawerConsole(): HTMLElement {
   const list = createElement("div", "records");
 
   copy.append(title, meta);
-  header.append(copy, restoreButton, closeButton);
+  header.append(mark, copy, restoreButton, closeButton);
 
   for (const record of filteredRecords) {
     list.append(createFilteredRecordCard(record));
@@ -414,10 +481,12 @@ function createConsoleStyle(): HTMLStyleElement {
       letter-spacing: 0;
     }
     .panel {
-      background: #ffffff;
-      border: 1px solid #d0d5dd;
+      background:
+        linear-gradient(180deg, rgba(18, 183, 106, 0.08), transparent 38%),
+        #ffffff;
+      border: 1px solid rgba(16, 24, 40, 0.14);
       border-radius: 8px;
-      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 22px 60px rgba(15, 23, 42, 0.24);
       color: #111827;
       overflow: hidden;
       width: 100%;
@@ -441,6 +510,7 @@ function createConsoleStyle(): HTMLStyleElement {
       justify-content: space-between;
     }
     .drawer-header {
+      background: #ffffff;
       border-bottom: 1px solid #e5e7eb;
       padding: 0.85rem;
     }
@@ -452,9 +522,9 @@ function createConsoleStyle(): HTMLStyleElement {
     }
     .mark {
       align-items: center;
-      background: #10b981;
+      background: #12b76a;
       border-radius: 8px;
-      color: #ffffff;
+      color: #062c1d;
       display: grid;
       flex: 0 0 auto;
       font-size: 0.82rem;
@@ -489,18 +559,28 @@ function createConsoleStyle(): HTMLStyleElement {
       padding: 0.7rem;
     }
     .record {
+      background: #ffffff;
       border: 1px solid #e5e7eb;
       border-radius: 8px;
       display: grid;
       gap: 0.45rem;
       padding: 0.7rem;
+      position: relative;
+    }
+    .record::before {
+      background: #12b76a;
+      border-radius: 999px;
+      content: "";
+      inset: 0 auto 0 0;
+      position: absolute;
+      width: 3px;
     }
     .record-top,
     .record-footer {
       justify-content: space-between;
     }
     .badge {
-      background: #111827;
+      background: #102a43;
       border-radius: 999px;
       color: #ffffff;
       font-weight: 800;
@@ -533,9 +613,9 @@ function createConsoleStyle(): HTMLStyleElement {
       white-space: nowrap;
     }
     button[data-tone="primary"] {
-      background: #111827;
-      border-color: #111827;
-      color: #ffffff;
+      background: #12b76a;
+      border-color: #12b76a;
+      color: #062c1d;
     }
     button:hover {
       border-color: #9ca3af;
@@ -550,10 +630,13 @@ function createConsoleStyle(): HTMLStyleElement {
       .drawer-header {
         align-items: stretch;
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: auto 1fr;
       }
       .drawer-header .copy {
-        grid-column: 1 / -1;
+        grid-column: 2;
+      }
+      .drawer-header button {
+        grid-column: span 1;
       }
     }
   `;

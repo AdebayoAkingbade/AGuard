@@ -153,6 +153,7 @@ The production API host permission is build-time configurable through `VITE_AGUA
 - [Production environment reference](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/production-env-reference.md)
 - [Chrome Web Store review package](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/chrome-web-store-review.md)
 - [Chrome Web Store listing assets](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/store-listing-assets.md)
+- [Production testing guide](/Users/akingbacrown/Desktop/personal/a_filter/docs/qa/production-testing-guide.md)
 - [Public privacy policy draft](/Users/akingbacrown/Desktop/personal/a_filter/docs/privacy/public-privacy-policy-draft.md)
 - [Production security readiness review](/Users/akingbacrown/Desktop/personal/a_filter/docs/security/production-readiness-review.md)
 - [Private beta plan](/Users/akingbacrown/Desktop/personal/a_filter/docs/qa/private-beta-plan.md)

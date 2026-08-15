@@ -1,4 +1,13 @@
-import { LogIn, LogOut, PauseCircle, PlayCircle, RefreshCcw, ShieldCheck } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock3,
+  LogIn,
+  LogOut,
+  PauseCircle,
+  PlayCircle,
+  RefreshCcw,
+  ShieldCheck,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import browser from "webextension-polyfill";
@@ -80,24 +89,51 @@ function Popup() {
     });
   }
 
+  const syncLabel = metadata?.syncedAt
+    ? new Date(metadata.syncedAt).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : "Not synced";
+
   return (
-    <main className="popup">
-      <div className="title">
-        <ShieldCheck size={18} aria-hidden="true" />
-        AGuard AI
+    <main className={`popup ${paused ? "is-paused" : "is-active"}`}>
+      <header className="popup-hero">
+        <div className="brand-lockup">
+          <span className="brand-icon">
+            <ShieldCheck size={18} aria-hidden="true" />
+          </span>
+          <div>
+            <span className="kicker">AGuard AI</span>
+            <strong>{paused ? "Filtering paused" : "Shield active"}</strong>
+          </div>
+        </div>
+        <span className="status-dot" aria-label={paused ? "Paused" : "Active"} />
+      </header>
+
+      <section className="metric-grid" aria-label="Filtering summary">
+        <div className="metric primary-metric">
+          <strong>{ruleCount}</strong>
+          <span>rules</span>
+        </div>
+        <div className="metric">
+          <strong>{decisionCount}</strong>
+          <span>local hits</span>
+        </div>
+        <div className="metric">
+          <strong>{syncLabel}</strong>
+          <span>last sync</span>
+        </div>
+      </section>
+
+      <div className="sync-card">
+        <CheckCircle2 size={16} aria-hidden="true" />
+        <div>
+          <strong>{metadata?.policyVersion ?? "Rules only"}</strong>
+          <span>Policy version</span>
+        </div>
       </div>
-      <div className="metric">
-        <strong>{ruleCount}</strong>
-        <span>synced rules</span>
-      </div>
-      <div className="metric">
-        <strong>{decisionCount}</strong>
-        <span>local decisions</span>
-      </div>
-      <div className="metric">
-        <strong>{metadata?.policyVersion ?? "rules-only"}</strong>
-        <span>policy</span>
-      </div>
+
       {auth?.enabled ? (
         <div className="auth-status">
           <strong>{auth.authenticated ? "Signed in" : "Sign in required"}</strong>
@@ -109,31 +145,38 @@ function Popup() {
           {error}
         </div>
       ) : null}
-      {auth?.enabled ? (
-        auth.authenticated ? (
-          <button onClick={() => void logout()} type="button">
-            <LogOut size={16} aria-hidden="true" />
-            Sign out
-          </button>
-        ) : (
-          <button className="primary" onClick={() => void login()} type="button">
-            <LogIn size={16} aria-hidden="true" />
-            Sign in
-          </button>
-        )
-      ) : null}
-      <button className="primary" onClick={() => void syncRules()} type="button">
-        <RefreshCcw size={16} aria-hidden="true" />
-        Sync
-      </button>
-      <button onClick={() => void togglePause()} type="button">
-        {paused ? (
-          <PlayCircle size={16} aria-hidden="true" />
-        ) : (
-          <PauseCircle size={16} aria-hidden="true" />
-        )}
-        {paused ? "Resume" : "Pause"}
-      </button>
+      <div className="button-grid">
+        {auth?.enabled ? (
+          auth.authenticated ? (
+            <button onClick={() => void logout()} type="button">
+              <LogOut size={16} aria-hidden="true" />
+              Sign out
+            </button>
+          ) : (
+            <button className="primary" onClick={() => void login()} type="button">
+              <LogIn size={16} aria-hidden="true" />
+              Sign in
+            </button>
+          )
+        ) : null}
+        <button className="primary" onClick={() => void syncRules()} type="button">
+          <RefreshCcw size={16} aria-hidden="true" />
+          Sync
+        </button>
+        <button onClick={() => void togglePause()} type="button">
+          {paused ? (
+            <PlayCircle size={16} aria-hidden="true" />
+          ) : (
+            <PauseCircle size={16} aria-hidden="true" />
+          )}
+          {paused ? "Resume" : "Pause"}
+        </button>
+      </div>
+
+      <div className="mini-note">
+        <Clock3 size={14} aria-hidden="true" />
+        <span>{paused ? "Rules stay saved while paused" : "Filtering runs locally"}</span>
+      </div>
     </main>
   );
 }

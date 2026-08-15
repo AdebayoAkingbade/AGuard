@@ -4,14 +4,20 @@ import { createAguardApiClient, type CreateFilterRuleRequest } from "@aguard/api
 import type { FilterAction, FilterRule, RuleType } from "@aguard/domain";
 import {
   AlertTriangle,
+  Ban,
   CheckCircle2,
+  Eye,
   EyeOff,
+  ListChecks,
   LogIn,
   LogOut,
+  MessageSquareWarning,
   PauseCircle,
   Plus,
   RefreshCcw,
+  Search,
   ShieldCheck,
+  SlidersHorizontal,
   Trash2,
 } from "lucide-react";
 import type { FormEvent } from "react";
@@ -126,6 +132,9 @@ export function FilterRulesDashboard() {
   }
 
   const canManageRules = !authSnapshot.enabled || authSnapshot.authenticated;
+  const enabledRuleCount = rules.filter((rule) => rule.enabled).length;
+  const blockRuleCount = rules.filter((rule) => rule.enabled && rule.action === "BLOCK").length;
+  const localActionCount = rules.filter((rule) => rule.enabled && rule.action !== "ALLOW").length;
 
   return (
     <div className="app-shell">
@@ -198,6 +207,36 @@ export function FilterRulesDashboard() {
           )}
         </div>
 
+        <section className="summary-grid" aria-label="Rule summary">
+          <div className="summary-tile feature-tile">
+            <span className="summary-icon">
+              <Ban size={18} aria-hidden="true" />
+            </span>
+            <div>
+              <strong>{blockRuleCount}</strong>
+              <span>active blocks</span>
+            </div>
+          </div>
+          <div className="summary-tile">
+            <span className="summary-icon calm">
+              <ListChecks size={18} aria-hidden="true" />
+            </span>
+            <div>
+              <strong>{enabledRuleCount}</strong>
+              <span>enabled rules</span>
+            </div>
+          </div>
+          <div className="summary-tile">
+            <span className="summary-icon warm">
+              <SlidersHorizontal size={18} aria-hidden="true" />
+            </span>
+            <div>
+              <strong>{localActionCount}</strong>
+              <span>local actions</span>
+            </div>
+          </div>
+        </section>
+
         {error ? (
           <div className="error" role="alert">
             {error}
@@ -220,8 +259,18 @@ export function FilterRulesDashboard() {
 
         {canManageRules ? (
           <div className="content-grid">
-            <section className="panel" aria-labelledby="new-rule-title">
-              <h2 id="new-rule-title">New Rule</h2>
+            <section
+              className="panel rule-composer"
+              aria-labelledby="new-rule-title"
+              data-action={action.toLowerCase()}
+            >
+              <div className="panel-heading">
+                <div>
+                  <p className="panel-kicker">Block list</p>
+                  <h2 id="new-rule-title">New Rule</h2>
+                </div>
+                <span className="action-chip">{formatEnum(action)}</span>
+              </div>
               <form className="form-grid" onSubmit={(event) => void submitRule(event)}>
                 <div className="field">
                   <label htmlFor="rule-type">Type</label>
@@ -239,13 +288,16 @@ export function FilterRulesDashboard() {
                 </div>
                 <div className="field">
                   <label htmlFor="rule-value">Value</label>
-                  <input
-                    id="rule-value"
-                    maxLength={512}
-                    onChange={(event) => setValue(event.currentTarget.value)}
-                    placeholder="Andrew Tate"
-                    value={value}
-                  />
+                  <div className="input-shell">
+                    <Search size={16} aria-hidden="true" />
+                    <input
+                      id="rule-value"
+                      maxLength={512}
+                      onChange={(event) => setValue(event.currentTarget.value)}
+                      placeholder="Carter Efe"
+                      value={value}
+                    />
+                  </div>
                 </div>
                 <div className="field">
                   <label htmlFor="rule-action">Action</label>
@@ -269,7 +321,13 @@ export function FilterRulesDashboard() {
             </section>
 
             <section className="panel" aria-labelledby="rules-title">
-              <h2 id="rules-title">Active Rules</h2>
+              <div className="panel-heading">
+                <div>
+                  <p className="panel-kicker">Protection</p>
+                  <h2 id="rules-title">Active Rules</h2>
+                </div>
+                <span className="action-chip neutral">{rules.length}</span>
+              </div>
               {isLoading ? (
                 <div className="empty-state">Loading rules</div>
               ) : rules.length === 0 ? (
@@ -277,12 +335,17 @@ export function FilterRulesDashboard() {
               ) : (
                 <div className="rules-list">
                   {rules.map((rule) => (
-                    <article className="rule-row" key={rule.id}>
-                      <div>
+                    <article
+                      className="rule-row"
+                      data-action={rule.action.toLowerCase()}
+                      key={rule.id}
+                    >
+                      <span className="rule-row-mark">{iconForAction(rule.action)}</span>
+                      <div className="rule-copy">
                         <div className="rule-value">{rule.value}</div>
                         <div className="rule-meta">
                           <span>{formatEnum(rule.type)}</span>
-                          <span>{formatEnum(rule.action)}</span>
+                          <span className="rule-action">{formatEnum(rule.action)}</span>
                           <span>Priority {rule.priority}</span>
                         </div>
                       </div>
@@ -327,6 +390,23 @@ function formatEnum(valueToFormat: string): string {
     .split("_")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+}
+
+function iconForAction(actionToFormat: FilterAction) {
+  switch (actionToFormat) {
+    case "BLOCK":
+      return <Ban size={16} aria-hidden="true" />;
+    case "BLUR":
+      return <EyeOff size={16} aria-hidden="true" />;
+    case "WARN":
+      return <MessageSquareWarning size={16} aria-hidden="true" />;
+    case "SHOW_LESS":
+      return <Eye size={16} aria-hidden="true" />;
+    case "ALLOW":
+      return <CheckCircle2 size={16} aria-hidden="true" />;
+    default:
+      return <ShieldCheck size={16} aria-hidden="true" />;
+  }
 }
 
 function hasDuplicateRule(rules: FilterRule[], request: CreateFilterRuleRequest): boolean {

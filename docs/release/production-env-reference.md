@@ -21,6 +21,25 @@ For the first beta, create:
 
 Do not use a client secret in the web app or extension.
 
+## Production Values To Collect
+
+Create these before the first Chrome Web Store upload.
+
+| Value                                                  | Where it comes from                                     | Used by                                            |
+| ------------------------------------------------------ | ------------------------------------------------------- | -------------------------------------------------- |
+| production web URL, for example `https://app.<domain>` | hosting provider and DNS                                | web env, backend CORS, Auth0 callbacks             |
+| production API URL, for example `https://api.<domain>` | backend hosting provider and DNS                        | web env, extension build env, Auth0 audience       |
+| Chrome extension ID                                    | Chrome Web Store Developer Dashboard after first upload | backend CORS, Auth0 extension callback/logout URLs |
+| Auth issuer URL                                        | Auth0 tenant settings                                   | backend, web, extension                            |
+| Auth API audience                                      | Auth0 API identifier                                    | backend, web, extension                            |
+| Web client ID                                          | Auth0 `AGuard Web` app                                  | web env                                            |
+| Extension client ID                                    | Auth0 `AGuard Chrome Extension` app                     | extension build env                                |
+| Postgres host, database, username, password            | managed Postgres provider                               | backend env                                        |
+| privacy policy URL                                     | public legal/marketing site                             | Chrome Web Store listing                           |
+| support email or support URL                           | support inbox/helpdesk                                  | Chrome Web Store listing                           |
+
+Current code does not require an OpenAI API key, Sentry DSN, PostHog key, Stripe key, Redis URL, or AI provider key for the first local-rule beta. Add those only after the matching feature is implemented and the privacy disclosures are updated.
+
 ## Example Production Domains
 
 Pick and buy one real domain, then create DNS records:

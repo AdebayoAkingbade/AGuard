@@ -1,4 +1,4 @@
-import { RefreshCcw, ShieldCheck } from "lucide-react";
+import { Clock3, RefreshCcw, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import browser from "webextension-polyfill";
@@ -34,25 +34,48 @@ function Options() {
   }
 
   return (
-    <main className="popup">
-      <div className="title">
-        <ShieldCheck size={18} aria-hidden="true" />
-        AGuard AI Options
+    <main className="popup options-popup">
+      <header className="popup-hero">
+        <div className="brand-lockup">
+          <span className="brand-icon">
+            <ShieldCheck size={18} aria-hidden="true" />
+          </span>
+          <div>
+            <span className="kicker">AGuard AI</span>
+            <strong>Extension options</strong>
+          </div>
+        </div>
+      </header>
+
+      <section className="metric-grid two-up" aria-label="Sync summary">
+        <div className="metric primary-metric">
+          <strong>{ruleCount}</strong>
+          <span>rules</span>
+        </div>
+        <div className="metric">
+          <strong>
+            {metadata?.syncedAt ? new Date(metadata.syncedAt).toLocaleDateString() : "None"}
+          </strong>
+          <span>last sync</span>
+        </div>
+      </section>
+
+      <div className="sync-card">
+        <Clock3 size={16} aria-hidden="true" />
+        <div>
+          <strong>
+            {metadata?.syncedAt ? new Date(metadata.syncedAt).toLocaleTimeString() : "Ready"}
+          </strong>
+          <span>Sync status</span>
+        </div>
       </div>
-      <div className="metric">
-        <strong>{ruleCount}</strong>
-        <span>synced rules</span>
+
+      <div className="button-grid">
+        <button className="primary" onClick={() => void syncRules()} type="button">
+          <RefreshCcw size={16} aria-hidden="true" />
+          Sync
+        </button>
       </div>
-      <div className="metric">
-        <strong>
-          {metadata?.syncedAt ? new Date(metadata.syncedAt).toLocaleString() : "not synced"}
-        </strong>
-        <span>last sync</span>
-      </div>
-      <button className="primary" onClick={() => void syncRules()} type="button">
-        <RefreshCcw size={16} aria-hidden="true" />
-        Sync
-      </button>
     </main>
   );
 }
