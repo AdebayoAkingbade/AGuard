@@ -1,7 +1,15 @@
 "use client";
 
 import { createAguardApiClient, type CreateFilterRuleRequest } from "@aguard/api-client";
-import type { FilterAction, FilterRule, RuleType, SupportedPlatform } from "@aguard/domain";
+import {
+  ALL_SOCIAL_PLATFORMS,
+  NATIVE_MOBILE_SOCIAL_PLATFORMS,
+  platformLabel,
+  type FilterAction,
+  type FilterRule,
+  type RuleType,
+  type SupportedPlatform,
+} from "@aguard/domain";
 import {
   AlertTriangle,
   Ban,
@@ -27,7 +35,23 @@ import { createWebAuthClient, type AuthSnapshot } from "../auth/web-auth-client"
 const actionOptions: FilterAction[] = ["BLOCK", "BLUR", "WARN", "SHOW_LESS", "ALLOW"];
 const typeOptions: RuleType[] = ["KEYWORD", "PHRASE", "HASHTAG", "ACCOUNT", "DOMAIN", "REGEX"];
 
-type PlatformScopePreset = "ALL" | "WHATSAPP" | SupportedPlatform;
+type PlatformScopePreset =
+  | "ALL"
+  | "ALL_SOCIAL"
+  | "ALL_SOCIAL_MOBILE"
+  | "YOUTUBE"
+  | "YOUTUBE_WEB"
+  | "X_ALL"
+  | "X_WEB"
+  | "INSTAGRAM"
+  | "TIKTOK"
+  | "FACEBOOK"
+  | "WHATSAPP"
+  | "REDDIT_ALL"
+  | "REDDIT_WEB"
+  | "LINKEDIN_ALL"
+  | "LINKEDIN_WEB"
+  | SupportedPlatform;
 
 const platformScopePresets: Array<{
   value: PlatformScopePreset;
@@ -35,16 +59,40 @@ const platformScopePresets: Array<{
   platforms: SupportedPlatform[];
 }> = [
   { value: "ALL", label: "All platforms", platforms: [] },
+  { value: "ALL_SOCIAL", label: "All social media", platforms: ALL_SOCIAL_PLATFORMS },
+  {
+    value: "ALL_SOCIAL_MOBILE",
+    label: "All social mobile apps",
+    platforms: NATIVE_MOBILE_SOCIAL_PLATFORMS,
+  },
+  { value: "YOUTUBE", label: "YouTube", platforms: ["YOUTUBE", "YOUTUBE_MOBILE"] },
+  { value: "YOUTUBE_WEB", label: "YouTube Web", platforms: ["YOUTUBE"] },
+  { value: "YOUTUBE_MOBILE", label: "YouTube Mobile", platforms: ["YOUTUBE_MOBILE"] },
+  { value: "X_ALL", label: "X", platforms: ["X", "X_MOBILE"] },
+  { value: "X_WEB", label: "X Web", platforms: ["X"] },
+  { value: "X_MOBILE", label: "X Mobile", platforms: ["X_MOBILE"] },
+  {
+    value: "INSTAGRAM",
+    label: "Instagram",
+    platforms: ["INSTAGRAM_WEB", "INSTAGRAM_MOBILE"],
+  },
+  { value: "INSTAGRAM_WEB", label: "Instagram Web", platforms: ["INSTAGRAM_WEB"] },
+  { value: "INSTAGRAM_MOBILE", label: "Instagram Mobile", platforms: ["INSTAGRAM_MOBILE"] },
+  { value: "TIKTOK", label: "TikTok", platforms: ["TIKTOK_WEB", "TIKTOK_MOBILE"] },
+  { value: "TIKTOK_WEB", label: "TikTok Web", platforms: ["TIKTOK_WEB"] },
+  { value: "TIKTOK_MOBILE", label: "TikTok Mobile", platforms: ["TIKTOK_MOBILE"] },
+  { value: "FACEBOOK", label: "Facebook", platforms: ["FACEBOOK_WEB", "FACEBOOK_MOBILE"] },
+  { value: "FACEBOOK_WEB", label: "Facebook Web", platforms: ["FACEBOOK_WEB"] },
+  { value: "FACEBOOK_MOBILE", label: "Facebook Mobile", platforms: ["FACEBOOK_MOBILE"] },
   { value: "WHATSAPP", label: "WhatsApp", platforms: ["WHATSAPP_WEB", "WHATSAPP_MOBILE"] },
   { value: "WHATSAPP_WEB", label: "WhatsApp Web", platforms: ["WHATSAPP_WEB"] },
   { value: "WHATSAPP_MOBILE", label: "WhatsApp Mobile", platforms: ["WHATSAPP_MOBILE"] },
-  { value: "YOUTUBE", label: "YouTube", platforms: ["YOUTUBE"] },
-  { value: "X", label: "X", platforms: ["X"] },
-  { value: "INSTAGRAM_WEB", label: "Instagram Web", platforms: ["INSTAGRAM_WEB"] },
-  { value: "TIKTOK_WEB", label: "TikTok Web", platforms: ["TIKTOK_WEB"] },
-  { value: "FACEBOOK_WEB", label: "Facebook Web", platforms: ["FACEBOOK_WEB"] },
-  { value: "REDDIT", label: "Reddit", platforms: ["REDDIT"] },
-  { value: "LINKEDIN", label: "LinkedIn", platforms: ["LINKEDIN"] },
+  { value: "REDDIT_ALL", label: "Reddit", platforms: ["REDDIT", "REDDIT_MOBILE"] },
+  { value: "REDDIT_WEB", label: "Reddit Web", platforms: ["REDDIT"] },
+  { value: "REDDIT_MOBILE", label: "Reddit Mobile", platforms: ["REDDIT_MOBILE"] },
+  { value: "LINKEDIN_ALL", label: "LinkedIn", platforms: ["LINKEDIN", "LINKEDIN_MOBILE"] },
+  { value: "LINKEDIN_WEB", label: "LinkedIn Web", platforms: ["LINKEDIN"] },
+  { value: "LINKEDIN_MOBILE", label: "LinkedIn Mobile", platforms: ["LINKEDIN_MOBILE"] },
   { value: "GENERIC_WEB", label: "Generic Web", platforms: ["GENERIC_WEB"] },
 ];
 
@@ -441,30 +489,14 @@ function formatPlatforms(platforms: SupportedPlatform[]): string {
     return "All platforms";
   }
 
-  if (hasSamePlatforms(platforms, ["WHATSAPP_WEB", "WHATSAPP_MOBILE"])) {
-    return "WhatsApp";
+  const matchingPreset = platformScopePresets.find(
+    (preset) => preset.value !== "ALL" && hasSamePlatforms(platforms, preset.platforms),
+  );
+  if (matchingPreset) {
+    return matchingPreset.label;
   }
 
-  return platforms.map(formatPlatform).join(", ");
-}
-
-function formatPlatform(platform: SupportedPlatform): string {
-  switch (platform) {
-    case "WHATSAPP_WEB":
-      return "WhatsApp Web";
-    case "WHATSAPP_MOBILE":
-      return "WhatsApp Mobile";
-    case "INSTAGRAM_WEB":
-      return "Instagram Web";
-    case "TIKTOK_WEB":
-      return "TikTok Web";
-    case "FACEBOOK_WEB":
-      return "Facebook Web";
-    case "GENERIC_WEB":
-      return "Generic Web";
-    default:
-      return formatEnum(platform);
-  }
+  return platforms.map(platformLabel).join(", ");
 }
 
 function hasSamePlatforms(

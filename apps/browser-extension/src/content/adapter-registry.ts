@@ -1,10 +1,11 @@
 import { GenericWebAdapter } from "./generic-web-adapter";
 import type { PlatformAdapter } from "./platform-adapter";
-import { PLATFORM_SELECTOR_CONFIGS, type SelectorSupportedPlatform } from "./platform-selectors";
+import { PLATFORM_SELECTOR_CONFIGS } from "./platform-selectors";
 import { SelectorPlatformAdapter } from "./selector-platform-adapter";
+import type { WebSupportedPlatform } from "@aguard/domain";
 
 interface PlatformUrlPattern {
-  platform: Exclude<SelectorSupportedPlatform, "GENERIC_WEB">;
+  platform: Exclude<WebSupportedPlatform, "GENERIC_WEB">;
   hosts: readonly string[];
 }
 

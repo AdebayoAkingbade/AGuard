@@ -1,4 +1,4 @@
-import type { SupportedPlatform } from "@aguard/domain";
+import type { WebSupportedPlatform } from "@aguard/domain";
 
 export interface PlatformSelectorConfig {
   version: string;
@@ -8,8 +8,6 @@ export interface PlatformSelectorConfig {
   authorSelectors: readonly string[];
   handleSelectors: readonly string[];
 }
-
-export type SelectorSupportedPlatform = Exclude<SupportedPlatform, "WHATSAPP_MOBILE">;
 
 export const PLATFORM_SELECTOR_CONFIGS = {
   YOUTUBE: {
@@ -146,4 +144,4 @@ export const PLATFORM_SELECTOR_CONFIGS = {
     authorSelectors: ["[data-author]"],
     handleSelectors: ["[data-account-handle]"],
   },
-} satisfies Record<SelectorSupportedPlatform, PlatformSelectorConfig>;
+} satisfies Record<WebSupportedPlatform, PlatformSelectorConfig>;

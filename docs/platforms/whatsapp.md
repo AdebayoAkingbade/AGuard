@@ -5,6 +5,8 @@ AGuard supports WhatsApp through two platform scopes:
 - `WHATSAPP_WEB`: filtered by the browser extension on `https://web.whatsapp.com`.
 - `WHATSAPP_MOBILE`: reserved for a native mobile companion that evaluates WhatsApp notification or screen text locally.
 
+For the full Android/iOS social media capability matrix, see [mobile-social-media.md](/Users/akingbacrown/Desktop/personal/a_filter/docs/platforms/mobile-social-media.md).
+
 ## Use It On WhatsApp Web
 
 1. Run the backend and web settings app.

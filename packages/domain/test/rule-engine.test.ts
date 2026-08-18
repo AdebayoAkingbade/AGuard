@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { NATIVE_MOBILE_SOCIAL_PLATFORMS } from "../src/platform-capabilities.js";
 import { evaluateRules } from "../src/rule-engine.js";
 import { normalizeRuleValue, normalizeText } from "../src/text-normalization.js";
 import type { FilterRule } from "../src/types.js";
@@ -131,6 +132,28 @@ describe("evaluateRules", () => {
 
     expect(record.decision.action).toBe("BLOCK");
     expect(record.decision.matchedRuleIds).toEqual(["whatsapp-mobile-rule-1"]);
+  });
+
+  it("matches one rule scoped to every social mobile app", () => {
+    const record = evaluateRules({
+      content: {
+        id: "facebook-mobile-content-1",
+        platform: "FACEBOOK_MOBILE",
+        text: "Porn spam in a Facebook mobile feed item.",
+      },
+      rules: [
+        {
+          ...baseRule,
+          id: "all-social-mobile-rule-1",
+          value: "porn",
+          normalizedValue: "porn",
+          platformScope: NATIVE_MOBILE_SOCIAL_PLATFORMS,
+        },
+      ],
+    });
+
+    expect(record.decision.action).toBe("BLOCK");
+    expect(record.decision.matchedRuleIds).toEqual(["all-social-mobile-rule-1"]);
   });
 
   it("ignores rules scoped to another platform", () => {

@@ -12,17 +12,39 @@ export type RuleType =
   | "DOMAIN"
   | "REGEX";
 
-export type SupportedPlatform =
+export type WebSupportedPlatform =
   | "YOUTUBE"
   | "X"
   | "INSTAGRAM_WEB"
   | "TIKTOK_WEB"
   | "FACEBOOK_WEB"
   | "WHATSAPP_WEB"
-  | "WHATSAPP_MOBILE"
   | "REDDIT"
   | "LINKEDIN"
   | "GENERIC_WEB";
+
+export type NativeMobilePlatform =
+  | "YOUTUBE_MOBILE"
+  | "X_MOBILE"
+  | "INSTAGRAM_MOBILE"
+  | "TIKTOK_MOBILE"
+  | "FACEBOOK_MOBILE"
+  | "WHATSAPP_MOBILE"
+  | "REDDIT_MOBILE"
+  | "LINKEDIN_MOBILE";
+
+export type SupportedPlatform = WebSupportedPlatform | NativeMobilePlatform;
+
+export type SocialPlatformFamily =
+  | "YOUTUBE"
+  | "X"
+  | "INSTAGRAM"
+  | "TIKTOK"
+  | "FACEBOOK"
+  | "WHATSAPP"
+  | "REDDIT"
+  | "LINKEDIN"
+  | "GENERIC";
 
 export type DecisionSource = "LOCAL_RULE" | "LOCAL_MODEL" | "REMOTE_MODEL" | "CACHE";
 
