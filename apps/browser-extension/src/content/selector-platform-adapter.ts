@@ -205,6 +205,9 @@ function firstTextFromSelectors(root: Element, selectors: readonly string[]): st
 }
 
 function attributeNameForSelector(selector: string): string {
+  if (selector.includes("data-pre-plain-text")) {
+    return "data-pre-plain-text";
+  }
   if (selector.includes("data-author")) {
     return "data-author";
   }

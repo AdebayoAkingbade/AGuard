@@ -88,4 +88,69 @@ describe("evaluateRules", () => {
 
     expect(record.decision.action).toBe("ALLOW");
   });
+
+  it("matches rules scoped to WhatsApp Web", () => {
+    const record = evaluateRules({
+      content: {
+        id: "whatsapp-content-1",
+        platform: "WHATSAPP_WEB",
+        text: "Please do not send porn links here.",
+      },
+      rules: [
+        {
+          ...baseRule,
+          id: "whatsapp-rule-1",
+          value: "porn",
+          normalizedValue: "porn",
+          platformScope: ["WHATSAPP_WEB"],
+        },
+      ],
+    });
+
+    expect(record.decision.action).toBe("BLOCK");
+    expect(record.decision.matchedRuleIds).toEqual(["whatsapp-rule-1"]);
+  });
+
+  it("supports WhatsApp Mobile scopes for native clients", () => {
+    const record = evaluateRules({
+      content: {
+        id: "whatsapp-mobile-content-1",
+        platform: "WHATSAPP_MOBILE",
+        text: "Porn spam in a mobile chat notification.",
+      },
+      rules: [
+        {
+          ...baseRule,
+          id: "whatsapp-mobile-rule-1",
+          value: "porn",
+          normalizedValue: "porn",
+          platformScope: ["WHATSAPP_MOBILE"],
+        },
+      ],
+    });
+
+    expect(record.decision.action).toBe("BLOCK");
+    expect(record.decision.matchedRuleIds).toEqual(["whatsapp-mobile-rule-1"]);
+  });
+
+  it("ignores rules scoped to another platform", () => {
+    const record = evaluateRules({
+      content: {
+        id: "generic-content-1",
+        platform: "GENERIC_WEB",
+        text: "A post that mentions porn.",
+      },
+      rules: [
+        {
+          ...baseRule,
+          id: "whatsapp-only-rule",
+          value: "porn",
+          normalizedValue: "porn",
+          platformScope: ["WHATSAPP_WEB", "WHATSAPP_MOBILE"],
+        },
+      ],
+    });
+
+    expect(record.decision.action).toBe("ALLOW");
+  });
 });

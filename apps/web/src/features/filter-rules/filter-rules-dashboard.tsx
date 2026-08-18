@@ -1,7 +1,7 @@
 "use client";
 
 import { createAguardApiClient, type CreateFilterRuleRequest } from "@aguard/api-client";
-import type { FilterAction, FilterRule, RuleType } from "@aguard/domain";
+import type { FilterAction, FilterRule, RuleType, SupportedPlatform } from "@aguard/domain";
 import {
   AlertTriangle,
   Ban,
@@ -27,11 +27,33 @@ import { createWebAuthClient, type AuthSnapshot } from "../auth/web-auth-client"
 const actionOptions: FilterAction[] = ["BLOCK", "BLUR", "WARN", "SHOW_LESS", "ALLOW"];
 const typeOptions: RuleType[] = ["KEYWORD", "PHRASE", "HASHTAG", "ACCOUNT", "DOMAIN", "REGEX"];
 
+type PlatformScopePreset = "ALL" | "WHATSAPP" | SupportedPlatform;
+
+const platformScopePresets: Array<{
+  value: PlatformScopePreset;
+  label: string;
+  platforms: SupportedPlatform[];
+}> = [
+  { value: "ALL", label: "All platforms", platforms: [] },
+  { value: "WHATSAPP", label: "WhatsApp", platforms: ["WHATSAPP_WEB", "WHATSAPP_MOBILE"] },
+  { value: "WHATSAPP_WEB", label: "WhatsApp Web", platforms: ["WHATSAPP_WEB"] },
+  { value: "WHATSAPP_MOBILE", label: "WhatsApp Mobile", platforms: ["WHATSAPP_MOBILE"] },
+  { value: "YOUTUBE", label: "YouTube", platforms: ["YOUTUBE"] },
+  { value: "X", label: "X", platforms: ["X"] },
+  { value: "INSTAGRAM_WEB", label: "Instagram Web", platforms: ["INSTAGRAM_WEB"] },
+  { value: "TIKTOK_WEB", label: "TikTok Web", platforms: ["TIKTOK_WEB"] },
+  { value: "FACEBOOK_WEB", label: "Facebook Web", platforms: ["FACEBOOK_WEB"] },
+  { value: "REDDIT", label: "Reddit", platforms: ["REDDIT"] },
+  { value: "LINKEDIN", label: "LinkedIn", platforms: ["LINKEDIN"] },
+  { value: "GENERIC_WEB", label: "Generic Web", platforms: ["GENERIC_WEB"] },
+];
+
 export function FilterRulesDashboard() {
   const [rules, setRules] = useState<FilterRule[]>([]);
   const [type, setType] = useState<RuleType>("KEYWORD");
   const [value, setValue] = useState("");
   const [action, setAction] = useState<FilterAction>("BLOCK");
+  const [platformScopePreset, setPlatformScopePreset] = useState<PlatformScopePreset>("ALL");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +107,7 @@ export function FilterRulesDashboard() {
       value: value.trim(),
       action,
       priority: action === "ALLOW" ? 1000 : 100,
-      platformScope: [],
+      platformScope: platformScopeForPreset(platformScopePreset),
       languageScope: [],
       enabled: true,
     };
@@ -101,6 +123,7 @@ export function FilterRulesDashboard() {
       const created = await client.createFilterRule(request);
       setRules((current) => [created, ...current]);
       setValue("");
+      setPlatformScopePreset("ALL");
     } catch (caught) {
       setError(errorMessage(caught));
     } finally {
@@ -313,6 +336,22 @@ export function FilterRulesDashboard() {
                     ))}
                   </select>
                 </div>
+                <div className="field">
+                  <label htmlFor="rule-platform">Platform</label>
+                  <select
+                    id="rule-platform"
+                    value={platformScopePreset}
+                    onChange={(event) =>
+                      setPlatformScopePreset(event.currentTarget.value as PlatformScopePreset)
+                    }
+                  >
+                    {platformScopePresets.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <button className="button-primary" disabled={isSaving} type="submit">
                   <Plus size={16} aria-hidden="true" />
                   {isSaving ? "Saving" : "Add Rule"}
@@ -346,6 +385,7 @@ export function FilterRulesDashboard() {
                         <div className="rule-meta">
                           <span>{formatEnum(rule.type)}</span>
                           <span className="rule-action">{formatEnum(rule.action)}</span>
+                          <span>{formatPlatforms(rule.platformScope)}</span>
                           <span>Priority {rule.priority}</span>
                         </div>
                       </div>
@@ -390,6 +430,53 @@ function formatEnum(valueToFormat: string): string {
     .split("_")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+}
+
+function platformScopeForPreset(preset: PlatformScopePreset): SupportedPlatform[] {
+  return platformScopePresets.find((option) => option.value === preset)?.platforms ?? [];
+}
+
+function formatPlatforms(platforms: SupportedPlatform[]): string {
+  if (platforms.length === 0) {
+    return "All platforms";
+  }
+
+  if (hasSamePlatforms(platforms, ["WHATSAPP_WEB", "WHATSAPP_MOBILE"])) {
+    return "WhatsApp";
+  }
+
+  return platforms.map(formatPlatform).join(", ");
+}
+
+function formatPlatform(platform: SupportedPlatform): string {
+  switch (platform) {
+    case "WHATSAPP_WEB":
+      return "WhatsApp Web";
+    case "WHATSAPP_MOBILE":
+      return "WhatsApp Mobile";
+    case "INSTAGRAM_WEB":
+      return "Instagram Web";
+    case "TIKTOK_WEB":
+      return "TikTok Web";
+    case "FACEBOOK_WEB":
+      return "Facebook Web";
+    case "GENERIC_WEB":
+      return "Generic Web";
+    default:
+      return formatEnum(platform);
+  }
+}
+
+function hasSamePlatforms(
+  leftPlatforms: SupportedPlatform[],
+  rightPlatforms: SupportedPlatform[],
+): boolean {
+  if (leftPlatforms.length !== rightPlatforms.length) {
+    return false;
+  }
+
+  const left = new Set(leftPlatforms);
+  return rightPlatforms.every((platform) => left.has(platform));
 }
 
 function iconForAction(actionToFormat: FilterAction) {

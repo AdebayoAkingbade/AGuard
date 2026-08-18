@@ -1,11 +1,10 @@
-import type { SupportedPlatform } from "@aguard/domain";
 import { GenericWebAdapter } from "./generic-web-adapter";
 import type { PlatformAdapter } from "./platform-adapter";
-import { PLATFORM_SELECTOR_CONFIGS } from "./platform-selectors";
+import { PLATFORM_SELECTOR_CONFIGS, type SelectorSupportedPlatform } from "./platform-selectors";
 import { SelectorPlatformAdapter } from "./selector-platform-adapter";
 
 interface PlatformUrlPattern {
-  platform: Exclude<SupportedPlatform, "GENERIC_WEB">;
+  platform: Exclude<SelectorSupportedPlatform, "GENERIC_WEB">;
   hosts: readonly string[];
 }
 
@@ -15,6 +14,7 @@ const PLATFORM_URL_PATTERNS: readonly PlatformUrlPattern[] = [
   { platform: "INSTAGRAM_WEB", hosts: ["instagram.com", "www.instagram.com"] },
   { platform: "TIKTOK_WEB", hosts: ["tiktok.com", "www.tiktok.com"] },
   { platform: "FACEBOOK_WEB", hosts: ["facebook.com", "www.facebook.com", "m.facebook.com"] },
+  { platform: "WHATSAPP_WEB", hosts: ["web.whatsapp.com"] },
   { platform: "REDDIT", hosts: ["reddit.com", "www.reddit.com", "old.reddit.com"] },
   { platform: "LINKEDIN", hosts: ["linkedin.com", "www.linkedin.com"] },
 ];

@@ -65,6 +65,35 @@ describe("platform adapter registry", () => {
     expect(content?.text).toContain("@example");
   });
 
+  it("selects the WhatsApp Web adapter and extracts message text", () => {
+    document.body.innerHTML = `
+      <div role="row">
+        <div data-id="false_123" data-aguard-content-id="wa-1">
+          <div class="message-in">
+            <div class="copyable-text" data-pre-plain-text="[09:41, 18/08/2026] Ada: ">
+              <span class="selectable-text">Please do not send porn links here</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const adapter = selectPlatformAdapter(new URL("https://web.whatsapp.com/"));
+    const node = document.querySelector("[data-id]");
+
+    expect(node).not.toBeNull();
+    expect(adapter.platform).toBe("WHATSAPP_WEB");
+    const content = adapter.extractContent(node as Element);
+
+    expect(content).toMatchObject({
+      id: "wa-1",
+      platform: "WHATSAPP_WEB",
+      author: "[09:41, 18/08/2026] Ada:",
+      accountHandle: "[09:41, 18/08/2026] Ada:",
+    });
+    expect(content?.text).toContain("Please do not send porn links here");
+  });
+
   it("applies X decisions to the article when the matched tweet node is nested", async () => {
     document.body.innerHTML = `
       <main>

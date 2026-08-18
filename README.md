@@ -56,6 +56,7 @@ Architecture details are in [initial-architecture.md](/Users/akingbacrown/Deskto
 
 ## Public Release Planning
 
+- [WhatsApp support and mobile limits](/Users/akingbacrown/Desktop/personal/a_filter/docs/platforms/whatsapp.md)
 - [Public launch runbook](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/public-launch.md)
 - [SaaS deployment runbook](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/saas-deployment.md)
 - [Production environment reference](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/production-env-reference.md)

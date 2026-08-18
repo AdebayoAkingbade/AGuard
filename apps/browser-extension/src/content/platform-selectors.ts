@@ -9,6 +9,8 @@ export interface PlatformSelectorConfig {
   handleSelectors: readonly string[];
 }
 
+export type SelectorSupportedPlatform = Exclude<SupportedPlatform, "WHATSAPP_MOBILE">;
+
 export const PLATFORM_SELECTOR_CONFIGS = {
   YOUTUBE: {
     version: "youtube-web-v1",
@@ -77,6 +79,31 @@ export const PLATFORM_SELECTOR_CONFIGS = {
     authorSelectors: ["h2 a", "h3 a", "strong a"],
     handleSelectors: ["h2 a[href]", "h3 a[href]", "strong a[href]"],
   },
+  WHATSAPP_WEB: {
+    version: "whatsapp-web-v1",
+    feedItemSelectors: [
+      "div[role='row'] div[data-id]",
+      "div[data-testid='msg-container']",
+      "div.message-in",
+      "div.message-out",
+    ],
+    contentRootSelectors: [
+      "div[data-id]",
+      "div[data-testid='msg-container']",
+      "div.message-in",
+      "div.message-out",
+      "div[role='row']",
+    ],
+    textSelectors: [
+      "span.selectable-text",
+      ".selectable-text",
+      "[data-pre-plain-text]",
+      "span[dir='ltr']",
+      "span[dir='auto']",
+    ],
+    authorSelectors: ["[data-pre-plain-text]", "span[title]"],
+    handleSelectors: ["[data-pre-plain-text]"],
+  },
   REDDIT: {
     version: "reddit-web-v1",
     feedItemSelectors: ["article", "shreddit-post", "[data-testid='post-container']"],
@@ -119,4 +146,4 @@ export const PLATFORM_SELECTOR_CONFIGS = {
     authorSelectors: ["[data-author]"],
     handleSelectors: ["[data-account-handle]"],
   },
-} satisfies Record<SupportedPlatform, PlatformSelectorConfig>;
+} satisfies Record<SelectorSupportedPlatform, PlatformSelectorConfig>;
