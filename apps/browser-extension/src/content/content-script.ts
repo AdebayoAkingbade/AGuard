@@ -36,7 +36,6 @@ async function bootstrap(): Promise<void> {
 
   activeRules = initialState.rules;
   paused = initialState.paused;
-  document.documentElement.dataset.aguardExtensionActive = adapter.platform;
 
   browser.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") {

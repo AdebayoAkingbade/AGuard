@@ -11,7 +11,6 @@ import {
   type SupportedPlatform,
 } from "@aguard/domain";
 import {
-  AlertTriangle,
   Ban,
   CheckCircle2,
   Eye,
@@ -20,7 +19,6 @@ import {
   LogIn,
   LogOut,
   MessageSquareWarning,
-  PauseCircle,
   Plus,
   RefreshCcw,
   Search,
@@ -31,9 +29,17 @@ import {
 import type { FormEvent } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createWebAuthClient, type AuthSnapshot } from "../auth/web-auth-client";
+import { PrivacySummaryPanel } from "../dashboard/privacy-page";
 
-const actionOptions: FilterAction[] = ["BLOCK", "BLUR", "WARN", "SHOW_LESS", "ALLOW"];
-const typeOptions: RuleType[] = ["KEYWORD", "PHRASE", "HASHTAG", "ACCOUNT", "DOMAIN", "REGEX"];
+const actionOptions: FilterAction[] = ["BLOCK", "BLUR", "WARN", "ALLOW"];
+const typeOptions: Array<{ value: RuleType; label: string; placeholder: string }> = [
+  { value: "ENTITY", label: "Person", placeholder: "Carter Efe" },
+  { value: "TOPIC", label: "Topic", placeholder: "Gambling" },
+  { value: "KEYWORD", label: "Keyword", placeholder: "Giveaway" },
+  { value: "DOMAIN", label: "Website", placeholder: "example.com" },
+  { value: "HASHTAG", label: "Hashtag", placeholder: "#betting" },
+  { value: "CATEGORY", label: "Category", placeholder: "Explicit content" },
+];
 
 type PlatformScopePreset =
   | "ALL"
@@ -146,7 +152,7 @@ export function FilterRulesDashboard() {
   async function submitRule(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (value.trim().length === 0) {
-      setError("Enter a keyword, phrase, account, domain, or regex value.");
+      setError("Enter a person, topic, keyword, website, hashtag, or category.");
       return;
     }
 
@@ -161,7 +167,7 @@ export function FilterRulesDashboard() {
     };
 
     if (hasDuplicateRule(rules, request)) {
-      setError("That rule already exists. Use Sync in the extension to refresh it there.");
+      setError("That filter already exists. Sync the extension to apply the latest list there.");
       return;
     }
 
@@ -208,35 +214,11 @@ export function FilterRulesDashboard() {
   const localActionCount = rules.filter((rule) => rule.enabled && rule.action !== "ALLOW").length;
 
   return (
-    <div className="app-shell">
-      <aside className="sidebar" aria-label="AGuard navigation">
-        <div className="brand">
-          <span className="brand-mark">
-            <ShieldCheck size={18} aria-hidden="true" />
-          </span>
-          <span>AGuard AI</span>
-        </div>
-        <ul className="nav-list">
-          <li className="nav-item active">
-            <EyeOff size={17} aria-hidden="true" />
-            Filters
-          </li>
-          <li className="nav-item">
-            <PauseCircle size={17} aria-hidden="true" />
-            Profiles
-          </li>
-          <li className="nav-item">
-            <CheckCircle2 size={17} aria-hidden="true" />
-            Privacy
-          </li>
-        </ul>
-      </aside>
-
-      <main className="main">
+    <>
         <div className="topbar">
           <div>
-            <p className="eyebrow">Personal Content Firewall</p>
-            <h1>Filter Rules</h1>
+            <p className="eyebrow">Protection</p>
+            <h1>Your filters</h1>
           </div>
           <div className="toolbar">
             {authSnapshot.enabled ? (
@@ -264,17 +246,17 @@ export function FilterRulesDashboard() {
         </div>
 
         <div className="status-line">
-          <span>{rules.length} rules</span>
-          <span>Cloud analysis off</span>
-          <span>Profile: Default</span>
+          <span>{enabledRuleCount} active filters</span>
+          <span>Local protection first</span>
+          <span>Profile: Personal</span>
           {authSnapshot.enabled ? (
             <span>
               {authSnapshot.authenticated
                 ? `Signed in${authSnapshot.profile.email ? ` as ${authSnapshot.profile.email}` : ""}`
-                : "Sign in required"}
+                : "Sign in to sync"}
             </span>
           ) : (
-            <span>Development auth</span>
+            <span>Local account mode</span>
           )}
         </div>
 
@@ -316,10 +298,10 @@ export function FilterRulesDashboard() {
 
         {authSnapshot.enabled && !authSnapshot.authenticated ? (
           <section className="panel auth-panel" aria-labelledby="signin-title">
-            <h2 id="signin-title">Sign in to manage rules</h2>
+            <h2 id="signin-title">Sign in to sync filters</h2>
             <p>
-              AGuard needs your account token to sync rules with the hosted API. Local filtering
-              still happens in the browser after the extension syncs your rules.
+              Local protection can keep using filters already saved in the extension. Sign in to
+              manage and sync your filters across devices.
             </p>
             <button className="button-primary" type="button" onClick={() => void signIn()}>
               <LogIn size={16} aria-hidden="true" />
@@ -337,8 +319,8 @@ export function FilterRulesDashboard() {
             >
               <div className="panel-heading">
                 <div>
-                  <p className="panel-kicker">Block list</p>
-                  <h2 id="new-rule-title">New Rule</h2>
+                  <p className="panel-kicker">New filter</p>
+                  <h2 id="new-rule-title">Add filter</h2>
                 </div>
                 <span className="action-chip">{formatEnum(action)}</span>
               </div>
@@ -351,8 +333,8 @@ export function FilterRulesDashboard() {
                     onChange={(event) => setType(event.currentTarget.value as RuleType)}
                   >
                     {typeOptions.map((option) => (
-                      <option key={option} value={option}>
-                        {formatEnum(option)}
+                      <option key={option.value} value={option.value}>
+                        {option.label}
                       </option>
                     ))}
                   </select>
@@ -365,7 +347,7 @@ export function FilterRulesDashboard() {
                       id="rule-value"
                       maxLength={512}
                       onChange={(event) => setValue(event.currentTarget.value)}
-                      placeholder="Carter Efe"
+                      placeholder={placeholderForType(type)}
                       value={value}
                     />
                   </div>
@@ -385,7 +367,7 @@ export function FilterRulesDashboard() {
                   </select>
                 </div>
                 <div className="field">
-                  <label htmlFor="rule-platform">Platform</label>
+                  <label htmlFor="rule-platform">Applies to</label>
                   <select
                     id="rule-platform"
                     value={platformScopePreset}
@@ -402,7 +384,7 @@ export function FilterRulesDashboard() {
                 </div>
                 <button className="button-primary" disabled={isSaving} type="submit">
                   <Plus size={16} aria-hidden="true" />
-                  {isSaving ? "Saving" : "Add Rule"}
+                  {isSaving ? "Saving" : "Add filter"}
                 </button>
               </form>
             </section>
@@ -411,14 +393,14 @@ export function FilterRulesDashboard() {
               <div className="panel-heading">
                 <div>
                   <p className="panel-kicker">Protection</p>
-                  <h2 id="rules-title">Active Rules</h2>
+                  <h2 id="rules-title">Your filters</h2>
                 </div>
                 <span className="action-chip neutral">{rules.length}</span>
               </div>
               {isLoading ? (
-                <div className="empty-state">Loading rules</div>
+                <div className="empty-state">Loading filters</div>
               ) : rules.length === 0 ? (
-                <div className="empty-state">No rules yet</div>
+                <div className="empty-state">Add your first filter to start shaping protection.</div>
               ) : (
                 <div className="rules-list">
                   {rules.map((rule) => (
@@ -431,17 +413,16 @@ export function FilterRulesDashboard() {
                       <div className="rule-copy">
                         <div className="rule-value">{rule.value}</div>
                         <div className="rule-meta">
-                          <span>{formatEnum(rule.type)}</span>
+                          <span>{formatRuleTypeForUser(rule.type)}</span>
                           <span className="rule-action">{formatEnum(rule.action)}</span>
                           <span>{formatPlatforms(rule.platformScope)}</span>
-                          <span>Priority {rule.priority}</span>
                         </div>
                       </div>
                       <button
-                        aria-label={`Delete rule ${rule.value}`}
+                        aria-label={`Delete filter ${rule.value}`}
                         className="button-danger"
                         onClick={() => void deleteRule(rule.id)}
-                        title="Delete rule"
+                        title="Delete filter"
                         type="button"
                       >
                         <Trash2 size={16} aria-hidden="true" />
@@ -454,21 +435,8 @@ export function FilterRulesDashboard() {
           </div>
         ) : null}
 
-        <section className="panel" aria-labelledby="privacy-title">
-          <h2 id="privacy-title">Privacy Status</h2>
-          <div className="status-line">
-            <span className="pill">
-              <ShieldCheck size={15} aria-hidden="true" />
-              Raw content stays local
-            </span>
-            <span className="pill">
-              <AlertTriangle size={15} aria-hidden="true" />
-              Remote AI disabled
-            </span>
-          </div>
-        </section>
-      </main>
-    </div>
+        <PrivacySummaryPanel />
+    </>
   );
 }
 
@@ -478,6 +446,30 @@ function formatEnum(valueToFormat: string): string {
     .split("_")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+}
+
+function placeholderForType(type: RuleType): string {
+  return typeOptions.find((option) => option.value === type)?.placeholder ?? "Gambling";
+}
+
+function formatRuleTypeForUser(type: RuleType): string {
+  const matchingOption = typeOptions.find((option) => option.value === type);
+  if (matchingOption) {
+    return matchingOption.label;
+  }
+
+  switch (type) {
+    case "ACCOUNT":
+      return "Person";
+    case "PHRASE":
+      return "Keyword";
+    case "REGEX":
+      return "Advanced";
+    case "SENTIMENT":
+      return "Tone";
+    default:
+      return formatEnum(type);
+  }
 }
 
 function platformScopeForPreset(preset: PlatformScopePreset): SupportedPlatform[] {

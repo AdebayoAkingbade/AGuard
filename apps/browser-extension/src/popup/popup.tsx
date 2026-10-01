@@ -129,8 +129,8 @@ function Popup() {
       <div className="sync-card">
         <CheckCircle2 size={16} aria-hidden="true" />
         <div>
-          <strong>{metadata?.policyVersion ?? "Rules only"}</strong>
-          <span>Policy version</span>
+          <strong>{metadata?.policyVersion ?? "Local protection active"}</strong>
+          <span>Protection version</span>
         </div>
       </div>
 

@@ -1,5 +1,10 @@
-import { FilterRulesDashboard } from "../features/filter-rules/filter-rules-dashboard";
+import { DashboardShell } from "../features/dashboard/app-shell";
+import { OverviewPage } from "../features/dashboard/overview-page";
 
 export default function HomePage() {
-  return <FilterRulesDashboard />;
+  return (
+    <DashboardShell>
+      <OverviewPage />
+    </DashboardShell>
+  );
 }

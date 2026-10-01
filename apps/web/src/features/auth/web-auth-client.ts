@@ -28,6 +28,7 @@ export interface AuthSnapshot {
 interface AuthTransaction {
   codeVerifier: string;
   redirectUri: string;
+  returnTo?: string;
   state: string;
 }
 
@@ -59,7 +60,7 @@ export function createWebAuthClient() {
       storeTokenSet(refreshed);
       return refreshed.accessToken;
     },
-    async handleRedirect(url = window.location.href): Promise<void> {
+    async handleRedirect(url = window.location.href): Promise<string | undefined> {
       if (!config) {
         throw new Error("Authentication is not configured.");
       }
@@ -83,8 +84,9 @@ export function createWebAuthClient() {
       );
       storeTokenSet(tokenSet);
       clearStoredTransaction();
+      return transaction.returnTo;
     },
-    login: async (): Promise<void> => {
+    login: async (returnTo?: string): Promise<void> => {
       if (!config) {
         throw new Error("Authentication is not configured.");
       }
@@ -92,7 +94,13 @@ export function createWebAuthClient() {
       const redirectUri = authRedirectUri();
       const state = randomUrlSafeString(24);
       const pkce = await generatePkcePair();
-      storeTransaction({ codeVerifier: pkce.codeVerifier, redirectUri, state });
+      const returnPath = safeReturnPath(returnTo);
+      storeTransaction({
+        codeVerifier: pkce.codeVerifier,
+        redirectUri,
+        ...(returnPath ? { returnTo: returnPath } : {}),
+        state,
+      });
       window.location.assign(buildAuthorizeUrl(config, redirectUri, state, pkce.codeChallenge));
     },
     logout: (): void => {
@@ -138,6 +146,18 @@ function authRedirectUri(): string {
   return (
     process.env.NEXT_PUBLIC_AGUARD_AUTH_REDIRECT_URI ?? `${window.location.origin}/auth/callback`
   );
+}
+
+function safeReturnPath(returnTo: string | undefined): string | undefined {
+  if (!returnTo || !returnTo.startsWith("/") || returnTo.startsWith("//")) {
+    return undefined;
+  }
+
+  if (returnTo.startsWith("/auth/")) {
+    return undefined;
+  }
+
+  return returnTo;
 }
 
 function storedTokenSet(): OidcTokenSet | null {

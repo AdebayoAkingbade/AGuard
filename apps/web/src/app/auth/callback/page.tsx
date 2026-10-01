@@ -11,8 +11,8 @@ export default function AuthCallbackPage() {
     const auth = createWebAuthClient();
     auth
       .handleRedirect()
-      .then(() => {
-        window.location.replace("/");
+      .then((returnTo) => {
+        window.location.replace(returnTo ?? "/overview");
       })
       .catch((caught: unknown) => {
         setError(caught instanceof Error ? caught.message : "Sign-in failed.");
