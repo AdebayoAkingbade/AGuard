@@ -176,4 +176,90 @@ describe("evaluateRules", () => {
 
     expect(record.decision.action).toBe("ALLOW");
   });
+
+  it("uses classification signals as deterministic category inputs", () => {
+    const record = evaluateRules({
+      content: {
+        id: "content-4",
+        platform: "GENERIC_WEB",
+        text: "A vague post with no explicit keyword.",
+      },
+      rules: [
+        {
+          ...baseRule,
+          id: "category-rule-1",
+          type: "CATEGORY",
+          value: "Adult content",
+          normalizedValue: "adult content",
+          threshold: 0.8,
+        },
+      ],
+      classificationSignals: {
+        categories: [{ name: "Adult content", confidence: 0.91 }],
+        modelVersion: "classifier-test-v1",
+        source: "LOCAL_MODEL",
+      },
+    });
+
+    expect(record.decision.action).toBe("BLOCK");
+    expect(record.decision.source).toBe("LOCAL_MODEL");
+    expect(record.decision.modelVersion).toBe("classifier-test-v1");
+    expect(record.decision.matchedCategories).toEqual(["Adult content"]);
+  });
+
+  it("does not let child allow rules override parent locked blocks", () => {
+    const record = evaluateRules({
+      content: {
+        id: "content-5",
+        platform: "GENERIC_WEB",
+        text: "Porn spam in a shared message.",
+      },
+      rules: [
+        {
+          ...baseRule,
+          id: "child-allow-1",
+          value: "porn",
+          normalizedValue: "porn",
+          action: "ALLOW",
+          authority: "USER",
+          priority: 1000,
+        },
+        {
+          ...baseRule,
+          id: "parent-locked-block-1",
+          value: "porn",
+          normalizedValue: "porn",
+          action: "BLOCK",
+          authority: "PARENT",
+          lockState: "PARENT_LOCKED",
+          priority: 1,
+        },
+      ],
+    });
+
+    expect(record.decision.action).toBe("BLOCK");
+    expect(record.decision.matchedRuleIds[0]).toBe("parent-locked-block-1");
+  });
+
+  it("ignores expired rules", () => {
+    const record = evaluateRules({
+      content: {
+        id: "content-6",
+        platform: "GENERIC_WEB",
+        text: "A post that mentions betting.",
+      },
+      rules: [
+        {
+          ...baseRule,
+          id: "expired-rule-1",
+          value: "betting",
+          normalizedValue: "betting",
+          expiresAt: "2026-07-30T00:00:00.000Z",
+        },
+      ],
+      now: new Date("2026-07-31T00:00:00.000Z"),
+    });
+
+    expect(record.decision.action).toBe("ALLOW");
+  });
 });

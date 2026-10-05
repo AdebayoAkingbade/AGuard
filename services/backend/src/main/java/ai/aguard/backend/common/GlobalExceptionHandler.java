@@ -1,6 +1,7 @@
 package ai.aguard.backend.common;
 
 import jakarta.validation.ConstraintViolationException;
+import ai.aguard.backend.family.PolicyVersionConflictException;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
@@ -64,6 +65,17 @@ public class GlobalExceptionHandler {
             exception.getMessage()
         );
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(problem);
+    }
+
+    @ExceptionHandler(PolicyVersionConflictException.class)
+    ResponseEntity<ProblemDetail> handlePolicyConflict(PolicyVersionConflictException exception) {
+        ProblemDetail problem = baseProblem(
+            HttpStatus.CONFLICT,
+            "POLICY_VERSION_CONFLICT",
+            "Policy version conflict",
+            exception.getMessage()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
     }
 
     private ProblemDetail baseProblem(HttpStatus status, String code, String title, String detail) {

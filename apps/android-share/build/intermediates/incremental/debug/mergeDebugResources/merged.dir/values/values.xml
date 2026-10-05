@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">AGuard can use Android accessibility access to identify protected content displayed in selected apps. Processing is performed locally whenever possible.</string>
+    <string name="accessibility_service_label">AGuard Screen Protection</string>
+    <string name="app_name">AGuard</string>
+    <string name="keyboard_service_label">AGuard Keyboard</string>
+    <style name="AGuardShareTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">#146EF5</item>
+    </style>
+</resources>

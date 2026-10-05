@@ -1,0 +1,7 @@
+ai.aguard.android.share:xml/aguard_keyboard_method = 0x7f030001
+ai.aguard.android.share:style/AGuardShareTheme = 0x7f020000
+ai.aguard.android.share:xml/aguard_accessibility_service = 0x7f030000
+ai.aguard.android.share:string/keyboard_service_label = 0x7f010003
+ai.aguard.android.share:string/app_name = 0x7f010002
+ai.aguard.android.share:string/accessibility_service_label = 0x7f010001
+ai.aguard.android.share:string/accessibility_service_description = 0x7f010000

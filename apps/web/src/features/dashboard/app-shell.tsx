@@ -4,15 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
-  Brain,
-  CreditCard,
-  Home,
-  LockKeyhole,
+  MonitorSmartphone,
   Settings,
   Shield,
   ShieldCheck,
-  SlidersHorizontal,
-  UserRound,
+  UsersRound,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -34,30 +30,12 @@ interface NavigationGroup {
 
 const navigationGroups: NavigationGroup[] = [
   {
-    label: "Home",
-    items: [{ href: "/overview", label: "Overview", icon: Home }],
-  },
-  {
-    label: "Protection",
+    label: "Family",
     items: [
-      { href: "/shield", label: "Shield", icon: Shield },
-      { href: "/filters", label: "Filters", icon: SlidersHorizontal },
-      { href: "/profiles", label: "Profiles", icon: UserRound },
-    ],
-  },
-  {
-    label: "AI",
-    items: [{ href: "/ai/protection", label: "AI Protection", icon: Brain }],
-  },
-  {
-    label: "Activity",
-    items: [{ href: "/activity", label: "Activity", icon: Activity }],
-  },
-  {
-    label: "Account",
-    items: [
-      { href: "/billing", label: "Billing", icon: CreditCard },
-      { href: "/privacy", label: "Privacy", icon: LockKeyhole },
+      { href: "/protection", label: "Protection", icon: Shield },
+      { href: "/children", label: "Children", icon: UsersRound },
+      { href: "/devices", label: "Devices", icon: MonitorSmartphone },
+      { href: "/activity", label: "Activity", icon: Activity },
       { href: "/settings", label: "Settings", icon: Settings },
     ],
   },
@@ -111,15 +89,15 @@ export function DashboardShell({ children }: DashboardShellProps) {
 
 function normalizePathname(pathname: string | null): string {
   if (!pathname || pathname === "/") {
-    return "/overview";
+    return "/protection";
   }
 
   return pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
 }
 
 function isActivePath(pathname: string, href: string): boolean {
-  if (href === "/overview") {
-    return pathname === "/overview";
+  if (href === "/protection") {
+    return pathname === "/protection" || pathname === "/overview";
   }
 
   return pathname === href || pathname.startsWith(`${href}/`);

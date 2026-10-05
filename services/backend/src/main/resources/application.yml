@@ -25,6 +25,10 @@ aguard:
     email-claim: ${AGUARD_JWT_EMAIL_CLAIM:email}
     display-name-claim: ${AGUARD_JWT_DISPLAY_NAME_CLAIM:name}
     roles-claim: ${AGUARD_JWT_ROLES_CLAIM:roles}
+  policy-signing:
+    active-key-id: ${AGUARD_POLICY_SIGNING_ACTIVE_KEY_ID:}
+    active-private-key-pkcs8-pem: ${AGUARD_POLICY_SIGNING_ACTIVE_PRIVATE_KEY_PKCS8_PEM:}
+    active-public-key-x509-pem: ${AGUARD_POLICY_SIGNING_ACTIVE_PUBLIC_KEY_X509_PEM:}
   cors:
     allowed-origins: ${AGUARD_CORS_ALLOWED_ORIGINS:http://localhost:3000,chrome-extension://local-development}
 

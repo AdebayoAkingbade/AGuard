@@ -32,6 +32,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(HttpMethod.GET, "/api/v1/health").permitAll()
                 .requestMatchers(HttpMethod.GET, "/actuator/health/**").permitAll()
+                .requestMatchers("/api/v1/device/**").permitAll()
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .anyRequest().authenticated()
             )
@@ -53,7 +54,13 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(properties.allowedOrigins());
         configuration.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("authorization", "content-type", "x-aguard-user-id"));
+        configuration.setAllowedHeaders(List.of(
+            "authorization",
+            "content-type",
+            "x-aguard-device-token",
+            "x-aguard-user-id",
+            "x-aguard-step-up-token"
+        ));
         configuration.setExposedHeaders(List.of("traceparent"));
         configuration.setAllowCredentials(false);
 

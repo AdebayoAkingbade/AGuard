@@ -7,6 +7,7 @@ AGuard AI is a privacy-first content filtering platform. The first vertical slic
 ```text
 apps/web                 Next.js settings UI
 apps/browser-extension   Manifest V3 extension
+apps/android-share       Android Sharesheet protection surface
 apps/admin               Reserved admin boundary
 services/backend         Spring Boot modular monolith
 services/ai-inference    FastAPI provider-neutral inference boundary
@@ -43,6 +44,8 @@ python -m pip install ".[dev]"
 uvicorn app.main:app --reload
 ```
 
+Android Share Protection setup is in [android-development.md](/Users/akingbacrown/Desktop/personal/a_filter/docs/runbooks/android-development.md).
+
 ## First Vertical Slice
 
 1. Create a keyword rule in the web app.
@@ -58,6 +61,7 @@ Architecture details are in [initial-architecture.md](/Users/akingbacrown/Deskto
 
 - [WhatsApp support and mobile limits](/Users/akingbacrown/Desktop/personal/a_filter/docs/platforms/whatsapp.md)
 - [Mobile social media support](/Users/akingbacrown/Desktop/personal/a_filter/docs/platforms/mobile-social-media.md)
+- [Android Share privacy flow](/Users/akingbacrown/Desktop/personal/a_filter/docs/privacy/android-share-flow.md)
 - [Public launch runbook](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/public-launch.md)
 - [SaaS deployment runbook](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/saas-deployment.md)
 - [Production environment reference](/Users/akingbacrown/Desktop/personal/a_filter/docs/release/production-env-reference.md)

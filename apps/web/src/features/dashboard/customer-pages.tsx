@@ -9,7 +9,6 @@ import {
   CreditCard,
   Download,
   FileText,
-  Globe2,
   KeyRound,
   Languages,
   LockKeyhole,
@@ -303,21 +302,19 @@ export function SettingsPage() {
   const settings = [
     { icon: <UserRound size={18} />, title: "Account", description: "Name, email, and sign-in preferences.", status: "Account mode" },
     { icon: <KeyRound size={18} />, title: "Security", description: "Authentication and active sessions.", status: "Protected" },
-    { icon: <Palette size={18} />, title: "Appearance", description: "Theme and display preferences.", status: "System" },
+    { icon: <UsersRound size={18} />, title: "Family", description: "Parent access, children, and review requests.", status: "Ready" },
+    { icon: <MonitorCheck size={18} />, title: "Devices", description: "Assigned phones, tablets, and browsers.", status: "Protected" },
+    { icon: <LockKeyhole size={18} />, title: "Privacy", description: "Data, reports, and activity visibility.", status: "Private" },
     { icon: <Bell size={18} />, title: "Notifications", description: "Protection summaries and alerts.", status: "Quiet" },
     { icon: <Languages size={18} />, title: "Language", description: "Language and locale preferences.", status: "Default" },
-    { icon: <LockKeyhole size={18} />, title: "Privacy", description: "Data, cookies, and AI privacy controls.", status: "Local first" },
-    { icon: <Brain size={18} />, title: "AI", description: "Local and cloud AI protection settings.", status: "Local" },
-    { icon: <MonitorCheck size={18} />, title: "Devices", description: "Extension and future device connections.", status: "Extension" },
-    { icon: <UsersRound size={18} />, title: "Family", description: "Children, devices, and requests after setup.", status: "Not set up" },
-    { icon: <Globe2 size={18} />, title: "Integrations", description: "Connected providers and future services.", status: "None" },
+    { icon: <Palette size={18} />, title: "Appearance", description: "Theme and display preferences.", status: "System" },
   ];
 
   return (
     <>
       <PageHeader
-        eyebrow="Account"
-        subtitle="Secondary configuration for your AGuard account and protection experience."
+        eyebrow="Settings"
+        subtitle="Account, family, device, privacy, and notification preferences."
         title="Settings"
       />
 

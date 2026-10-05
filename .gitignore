@@ -4,6 +4,8 @@ dist/
 coverage/
 .turbo/
 target/
+.gradle/
+local.properties
 .venv/
 __pycache__/
 *.pyc

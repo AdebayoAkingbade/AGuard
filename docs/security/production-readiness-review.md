@@ -49,6 +49,27 @@ AGUARD_CORS_ALLOWED_ORIGINS=https://app.<domain>,chrome-extension://<published-e
 
 The backend fails startup in production mode if CORS contains wildcard, localhost, loopback, or local-development extension origins.
 
+### Policy Signing Keys
+
+Status: implemented, pending production key provisioning.
+
+Production must set:
+
+```bash
+AGUARD_POLICY_SIGNING_ACTIVE_KEY_ID=prod-<rotation-id>
+AGUARD_POLICY_SIGNING_ACTIVE_PRIVATE_KEY_PKCS8_PEM=<PEM>
+AGUARD_POLICY_SIGNING_ACTIVE_PUBLIC_KEY_X509_PEM=<PEM>
+```
+
+The backend signs device policy snapshots with backend-only P-256 ECDSA key material. Android verifies public keys only. Production startup fails if the server would use the local ephemeral development signing key.
+
+Rotation requirements:
+
+- create a new active signing key server-side;
+- keep previous public verification keys available during the cache-expiration window;
+- revoke compromised keys by removing them from verification material and forcing policy refresh;
+- never embed private signing keys in mobile, web, browser extension, or CI artifacts.
+
 ### Broad Extension Permissions
 
 Status: review risk.
@@ -102,6 +123,20 @@ Controls:
 - backend authorization tests must cover create/list/update/delete across two users;
 - API clients must not rely on frontend-only filtering.
 
+### Family Device Trust
+
+Risk:
+
+Devices must not become trusted by sending arbitrary `familyId`, `childId`, or `deviceId` values.
+
+Controls:
+
+- parent-created enrollment challenges are short-lived and store only code hashes;
+- device credentials are opaque, long-lived only by policy, and stored server-side as hashes;
+- `/api/v1/device/policy` authenticates with the credential and derives device/family/child server-side;
+- parent device removal requires step-up authorization;
+- revoked and expired credentials are denied future sync.
+
 ### Extension Update And Selector Breakage
 
 Risk:
@@ -142,6 +177,13 @@ Controls:
 - pause state persists locally;
 - restore does not remove user data or corrupt page state;
 - backend rejects invalid rule types, invalid UUIDs, empty values, and duplicate enabled rules.
+- modified signed policy payload is rejected;
+- unknown signing key is rejected;
+- policy rollback is rejected;
+- replayed policy for another device is rejected;
+- revoked, expired, and missing device credentials are rejected;
+- missing, expired, and wrong-context parent step-up is rejected;
+- activity aggregation uses category/action/device/platform/timestamp metadata only.
 
 ## Required SRE Tests
 

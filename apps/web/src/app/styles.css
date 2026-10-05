@@ -260,6 +260,104 @@ h1 {
   color: var(--foreground);
 }
 
+.link-button {
+  text-decoration: none;
+}
+
+.family-home-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(18rem, 1.2fr) repeat(2, minmax(16rem, 1fr));
+}
+
+.family-home-grid > .panel:last-child {
+  grid-column: span 3;
+}
+
+.setup-steps {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.setup-step {
+  align-items: center;
+  background: var(--surface-soft);
+  border: 1px solid #d8eadf;
+  border-radius: 8px;
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.7rem;
+}
+
+.setup-step span {
+  align-items: center;
+  background: var(--accent);
+  border-radius: 999px;
+  color: var(--accent-ink);
+  display: inline-flex;
+  font-weight: 850;
+  height: 1.8rem;
+  justify-content: center;
+  width: 1.8rem;
+}
+
+.preset-row,
+.category-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.preset-row button {
+  background: var(--panel);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.preset-row button.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.category-chip {
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--foreground);
+  display: inline-flex;
+  gap: 0.4rem;
+  padding: 0.45rem 0.65rem;
+}
+
+.device-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.device-row {
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: auto 1fr auto;
+  padding: 0.75rem;
+}
+
+.device-row div {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.device-row div span {
+  color: var(--muted);
+}
+
 .button-danger {
   background: #fff1f0;
   border-color: #fecdca;

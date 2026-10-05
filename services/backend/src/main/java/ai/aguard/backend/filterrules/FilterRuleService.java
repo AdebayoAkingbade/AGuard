@@ -2,6 +2,8 @@ package ai.aguard.backend.filterrules;
 
 import ai.aguard.backend.common.AuthenticatedUser;
 import ai.aguard.backend.common.CurrentUserProvider;
+import ai.aguard.backend.family.FamilyDecisionContextService;
+import ai.aguard.backend.family.ResolvedProtectionContext;
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -24,19 +26,22 @@ public class FilterRuleService {
     private final FilterRuleRepository ruleRepository;
     private final FilterDecisionRepository decisionRepository;
     private final CurrentUserProvider currentUserProvider;
+    private final FamilyDecisionContextService familyDecisionContextService;
 
     public FilterRuleService(
         AppUserRepository userRepository,
         FilterProfileRepository profileRepository,
         FilterRuleRepository ruleRepository,
         FilterDecisionRepository decisionRepository,
-        CurrentUserProvider currentUserProvider
+        CurrentUserProvider currentUserProvider,
+        FamilyDecisionContextService familyDecisionContextService
     ) {
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
         this.ruleRepository = ruleRepository;
         this.decisionRepository = decisionRepository;
         this.currentUserProvider = currentUserProvider;
+        this.familyDecisionContextService = familyDecisionContextService;
     }
 
     @Transactional
@@ -143,13 +148,22 @@ public class FilterRuleService {
         AuthenticatedUser user = currentUserProvider.currentUser();
         UUID userId = user.userId();
         FilterProfileEntity profile = ensureActiveProfile(user);
-        decisionRepository.save(userId, profile.getId(), request, Instant.now());
-        LOGGER.info(
-            "filter_decision_received userId={} platform={} action={} matchedRuleCount={} explanationCode={} latencyMs={}",
+        ResolvedProtectionContext context = familyDecisionContextService.resolveForParentReceipt(
             userId,
+            request.familyId(),
+            request.childProfileId(),
+            request.deviceId()
+        );
+        decisionRepository.save(userId, profile.getId(), context, request, Instant.now());
+        LOGGER.info(
+            "filter_decision_received userId={} familyId={} deviceId={} platform={} action={} matchedRuleCount={} matchedCategoryCount={} explanationCode={} latencyMs={}",
+            userId,
+            context == null ? null : context.familyId(),
+            context == null ? null : context.deviceId(),
             request.platform(),
             request.action(),
             request.matchedRuleIds() == null ? 0 : request.matchedRuleIds().size(),
+            request.matchedCategories() == null ? 0 : request.matchedCategories().size(),
             request.explanationCode(),
             request.latencyMs()
         );

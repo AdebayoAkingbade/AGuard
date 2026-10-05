@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">AGuard</string>
+    <string name="keyboard_service_label">AGuard Keyboard</string>
+    <string name="accessibility_service_label">AGuard Screen Protection</string>
+    <string name="accessibility_service_description">AGuard can use Android accessibility access to identify protected content displayed in selected apps. Processing is performed locally whenever possible.</string>
+</resources>

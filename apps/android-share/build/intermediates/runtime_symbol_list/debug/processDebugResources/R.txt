@@ -1,0 +1,7 @@
+int string accessibility_service_description 0x7f010000
+int string accessibility_service_label 0x7f010001
+int string app_name 0x7f010002
+int string keyboard_service_label 0x7f010003
+int style AGuardShareTheme 0x7f020000
+int xml aguard_accessibility_service 0x7f030000
+int xml aguard_keyboard_method 0x7f030001
