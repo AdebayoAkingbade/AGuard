@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="ai.aguard.android.share.core.SharePayloadParserTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-05T19:00:34" hostname="Adebayos-MacBook-Pro.local" time="0.003">
+  <properties/>
+  <testcase name="acceptsUnicodeAndRemovesNullCharacters" classname="ai.aguard.android.share.core.SharePayloadParserTest" time="0.001"/>
+  <testcase name="rejectsEmptyText" classname="ai.aguard.android.share.core.SharePayloadParserTest" time="0.001"/>
+  <testcase name="rejectsUnsupportedMimeType" classname="ai.aguard.android.share.core.SharePayloadParserTest" time="0.0"/>
+  <testcase name="parsesActionSendTextPlain" classname="ai.aguard.android.share.core.SharePayloadParserTest" time="0.0"/>
+  <testcase name="rejectsMalformedSourceMetadata" classname="ai.aguard.android.share.core.SharePayloadParserTest" time="0.0"/>
+  <testcase name="rejectsReplacementCharacterFromMalformedText" classname="ai.aguard.android.share.core.SharePayloadParserTest" time="0.0"/>
+  <testcase name="rejectsMultipleShares" classname="ai.aguard.android.share.core.SharePayloadParserTest" time="0.0"/>
+  <testcase name="rejectsVeryLongText" classname="ai.aguard.android.share.core.SharePayloadParserTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

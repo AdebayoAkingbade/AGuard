@@ -20,13 +20,13 @@
 <tr>
 <td>
 <div class="infoBox" id="tests">
-<div class="counter">5</div>
+<div class="counter">82</div>
 <p>tests</p>
 </div>
 </td>
 <td>
 <div class="infoBox" id="failures">
-<div class="counter">5</div>
+<div class="counter">0</div>
 <p>failures</p>
 </div>
 </td>
@@ -38,7 +38,7 @@
 </td>
 <td>
 <div class="infoBox" id="duration">
-<div class="counter">0.059s</div>
+<div class="counter">0.216s</div>
 <p>duration</p>
 </div>
 </td>
@@ -47,8 +47,8 @@
 </div>
 </td>
 <td>
-<div class="infoBox failures" id="successRate">
-<div class="percent">0%</div>
+<div class="infoBox success" id="successRate">
+<div class="percent">100%</div>
 <p>successful</p>
 </div>
 </td>
@@ -58,41 +58,13 @@
 <div id="tabs">
 <ul class="tabLinks">
 <li>
-<a href="#tab0">Failed tests</a>
+<a href="#tab0">Packages</a>
 </li>
 <li>
-<a href="#tab1">Packages</a>
-</li>
-<li>
-<a href="#tab2">Classes</a>
+<a href="#tab1">Classes</a>
 </li>
 </ul>
 <div id="tab0" class="tab">
-<h2>Failed tests</h2>
-<ul class="linkList">
-<li>
-<a href="classes/ai.aguard.android.share.sync.DeviceProtectionSyncManagerTest.html">DeviceProtectionSyncManagerTest</a>.
-<a href="classes/ai.aguard.android.share.sync.DeviceProtectionSyncManagerTest.html#expiredCredentialFailsClosedAndClearsPolicyCache">expiredCredentialFailsClosedAndClearsPolicyCache</a>
-</li>
-<li>
-<a href="classes/ai.aguard.android.share.sync.DeviceProtectionSyncManagerTest.html">DeviceProtectionSyncManagerTest</a>.
-<a href="classes/ai.aguard.android.share.sync.DeviceProtectionSyncManagerTest.html#invalidDeviceCredentialDeletesCredentialAndClearsPolicyCache">invalidDeviceCredentialDeletesCredentialAndClearsPolicyCache</a>
-</li>
-<li>
-<a href="classes/ai.aguard.android.share.sync.DeviceProtectionSyncManagerTest.html">DeviceProtectionSyncManagerTest</a>.
-<a href="classes/ai.aguard.android.share.sync.DeviceProtectionSyncManagerTest.html#networkFailureKeepsCredentialAndMarksSyncError">networkFailureKeepsCredentialAndMarksSyncError</a>
-</li>
-<li>
-<a href="classes/ai.aguard.android.share.sync.DeviceProtectionSyncManagerTest.html">DeviceProtectionSyncManagerTest</a>.
-<a href="classes/ai.aguard.android.share.sync.DeviceProtectionSyncManagerTest.html#redeemEnrollmentStoresCredentialAndCachesVerifiedPolicy">redeemEnrollmentStoresCredentialAndCachesVerifiedPolicy</a>
-</li>
-<li>
-<a href="classes/ai.aguard.android.share.sync.DeviceProtectionSyncManagerTest.html">DeviceProtectionSyncManagerTest</a>.
-<a href="classes/ai.aguard.android.share.sync.DeviceProtectionSyncManagerTest.html#wrongDevicePolicyIsRejected">wrongDevicePolicyIsRejected</a>
-</li>
-</ul>
-</div>
-<div id="tab1" class="tab">
 <h2>Packages</h2>
 <table>
 <thead>
@@ -107,19 +79,39 @@
 </thead>
 <tbody>
 <tr>
-<td class="failures">
+<td class="success">
+<a href="packages/ai.aguard.android.share.core.html">ai.aguard.android.share.core</a>
+</td>
+<td>70</td>
+<td>0</td>
+<td>0</td>
+<td>0.190s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="packages/ai.aguard.android.share.storage.html">ai.aguard.android.share.storage</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.003s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
 <a href="packages/ai.aguard.android.share.sync.html">ai.aguard.android.share.sync</a>
 </td>
 <td>5</td>
-<td>5</td>
 <td>0</td>
-<td>0.059s</td>
-<td class="failures">0%</td>
+<td>0</td>
+<td>0.023s</td>
+<td class="success">100%</td>
 </tr>
 </tbody>
 </table>
 </div>
-<div id="tab2" class="tab">
+<div id="tab1" class="tab">
 <h2>Classes</h2>
 <table>
 <thead>
@@ -134,14 +126,104 @@
 </thead>
 <tbody>
 <tr>
-<td class="failures">
+<td class="success">
+<a href="classes/ai.aguard.android.share.core.AccessibilityProtectionEngineTest.html">ai.aguard.android.share.core.AccessibilityProtectionEngineTest</a>
+</td>
+<td>15</td>
+<td>0</td>
+<td>0</td>
+<td>0.066s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/ai.aguard.android.share.core.KeyboardProtectionEngineTest.html">ai.aguard.android.share.core.KeyboardProtectionEngineTest</a>
+</td>
+<td>13</td>
+<td>0</td>
+<td>0</td>
+<td>0.012s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/ai.aguard.android.share.core.PolicySnapshotJsonCodecTest.html">ai.aguard.android.share.core.PolicySnapshotJsonCodecTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.005s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/ai.aguard.android.share.core.ProtectionDecisionCoordinatorTest.html">ai.aguard.android.share.core.ProtectionDecisionCoordinatorTest</a>
+</td>
+<td>6</td>
+<td>0</td>
+<td>0</td>
+<td>0.003s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/ai.aguard.android.share.core.ProtectionEngineTest.html">ai.aguard.android.share.core.ProtectionEngineTest</a>
+</td>
+<td>13</td>
+<td>0</td>
+<td>0</td>
+<td>0.005s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/ai.aguard.android.share.core.SharePayloadParserTest.html">ai.aguard.android.share.core.SharePayloadParserTest</a>
+</td>
+<td>8</td>
+<td>0</td>
+<td>0</td>
+<td>0.002s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/ai.aguard.android.share.core.SignedPolicyVerifierTest.html">ai.aguard.android.share.core.SignedPolicyVerifierTest</a>
+</td>
+<td>11</td>
+<td>0</td>
+<td>0</td>
+<td>0.096s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/ai.aguard.android.share.core.TextNormalizerTest.html">ai.aguard.android.share.core.TextNormalizerTest</a>
+</td>
+<td>2</td>
+<td>0</td>
+<td>0</td>
+<td>0.001s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="classes/ai.aguard.android.share.storage.SecureDeviceCredentialStoreTest.html">ai.aguard.android.share.storage.SecureDeviceCredentialStoreTest</a>
+</td>
+<td>7</td>
+<td>0</td>
+<td>0</td>
+<td>0.003s</td>
+<td class="success">100%</td>
+</tr>
+<tr>
+<td class="success">
 <a href="classes/ai.aguard.android.share.sync.DeviceProtectionSyncManagerTest.html">ai.aguard.android.share.sync.DeviceProtectionSyncManagerTest</a>
 </td>
 <td>5</td>
-<td>5</td>
 <td>0</td>
-<td>0.059s</td>
-<td class="failures">0%</td>
+<td>0</td>
+<td>0.023s</td>
+<td class="success">100%</td>
 </tr>
 </tbody>
 </table>
@@ -154,7 +236,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="http://www.gradle.org">Gradle 8.10.2</a> at Oct 5, 2026, 9:34:35 AM</p>
+<a href="http://www.gradle.org">Gradle 8.10.2</a> at Oct 5, 2026, 8:00:35 PM</p>
 </div>
 </div>
 </body>

@@ -2,6 +2,8 @@ package ai.aguard.android.share.sync
 
 import ai.aguard.android.share.core.FilterAction
 import ai.aguard.android.share.core.PolicySnapshotCanonicalizer
+import ai.aguard.android.share.core.PolicySnapshotExpectedContext
+import ai.aguard.android.share.core.PolicySnapshotJsonCodec
 import ai.aguard.android.share.core.PolicySnapshotPayload
 import ai.aguard.android.share.core.PolicySnapshotRule
 import ai.aguard.android.share.core.PolicySnapshotVerificationStatus
@@ -18,8 +20,6 @@ import java.security.Signature
 import java.security.spec.ECGenParameterSpec
 import java.time.Instant
 import java.util.Base64
-import org.json.JSONArray
-import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,18 +28,20 @@ import org.junit.Test
 class DeviceProtectionSyncManagerTest {
   private val now = Instant.parse("2026-10-01T00:00:00Z")
   private val keyPair = keyPair()
-  private val keysJson = JSONObject()
-    .put("activeKeyId", "prod-2026-q4")
-    .put(
-      "verificationKeys",
-      JSONArray().put(
-        JSONObject()
-          .put("keyId", "prod-2026-q4")
-          .put("algorithm", SignedPolicyVerifier.SIGNATURE_ALGORITHM)
-          .put("publicKey", Base64.getEncoder().encodeToString(keyPair.public.encoded)),
-      ),
-    )
-    .toString()
+
+  private val keysJson: String
+    get() = """
+      {
+        "activeKeyId": "prod-2026-q4",
+        "verificationKeys": [
+          {
+            "keyId": "prod-2026-q4",
+            "algorithm": "${SignedPolicyVerifier.SIGNATURE_ALGORITHM}",
+            "publicKey": "${Base64.getEncoder().encodeToString(keyPair.public.encoded)}"
+          }
+        ]
+      }
+    """.trimIndent()
 
   @Test
   fun redeemEnrollmentStoresCredentialAndCachesVerifiedPolicy() {
@@ -60,9 +62,19 @@ class DeviceProtectionSyncManagerTest {
       ),
     )
 
-    assertEquals(DevicePolicySyncStatus.SYNCED, result.status)
-    assertEquals("device-token-secret", credentialStore.savedCredential?.credentialToken)
-    assertEquals("device-token-secret", api.requestedCredential)
+    assertEquals(
+      "status=${result.status}, verificationStatus=${result.verificationStatus}",
+      DevicePolicySyncStatus.SYNCED,
+      result.status,
+    )
+    assertEquals(
+      "device-token-secret",
+      credentialStore.savedCredential?.credentialToken,
+    )
+    assertEquals(
+      "device-token-secret",
+      api.requestedCredential,
+    )
     assertTrue(policyCache.saved)
     assertEquals(10L, policyCache.lastTrustedVersionNumber())
   }
@@ -79,7 +91,10 @@ class DeviceProtectionSyncManagerTest {
 
     val result = manager.syncPolicy()
 
-    assertEquals(DevicePolicySyncStatus.INVALID_CREDENTIAL, result.status)
+    assertEquals(
+      DevicePolicySyncStatus.INVALID_CREDENTIAL,
+      result.status,
+    )
     assertTrue(credentialStore.deleted)
     assertTrue(policyCache.cleared)
   }
@@ -90,14 +105,22 @@ class DeviceProtectionSyncManagerTest {
     val policyCache = RecordingPolicyCache()
     val api = RecordingDeviceProtectionApi(
       keysJson = keysJson,
-      policyJson = signedPolicyJson(payload(deviceId = "other-device")),
+      policyJson = signedPolicyJson(
+        payload(deviceId = "other-device"),
+      ),
     )
     val manager = manager(api, credentialStore, policyCache)
 
     val result = manager.syncPolicy()
 
-    assertEquals(DevicePolicySyncStatus.POLICY_REJECTED, result.status)
-    assertEquals(PolicySnapshotVerificationStatus.WRONG_CONTEXT, result.verificationStatus)
+    assertEquals(
+      DevicePolicySyncStatus.POLICY_REJECTED,
+      result.status,
+    )
+    assertEquals(
+      PolicySnapshotVerificationStatus.WRONG_CONTEXT,
+      result.verificationStatus,
+    )
     assertFalse(policyCache.saved)
     assertTrue(policyCache.syncError)
   }
@@ -113,7 +136,10 @@ class DeviceProtectionSyncManagerTest {
 
     val result = manager.syncPolicy()
 
-    assertEquals(DevicePolicySyncStatus.NETWORK_UNAVAILABLE, result.status)
+    assertEquals(
+      DevicePolicySyncStatus.NETWORK_UNAVAILABLE,
+      result.status,
+    )
     assertFalse(credentialStore.deleted)
     assertTrue(policyCache.syncError)
   }
@@ -124,11 +150,18 @@ class DeviceProtectionSyncManagerTest {
       credential(expiresAt = "2026-09-30T00:00:00Z"),
     )
     val policyCache = RecordingPolicyCache()
-    val manager = manager(RecordingDeviceProtectionApi(), credentialStore, policyCache)
+    val manager = manager(
+      RecordingDeviceProtectionApi(),
+      credentialStore,
+      policyCache,
+    )
 
     val result = manager.syncPolicy()
 
-    assertEquals(DevicePolicySyncStatus.EXPIRED_CREDENTIAL, result.status)
+    assertEquals(
+      DevicePolicySyncStatus.EXPIRED_CREDENTIAL,
+      result.status,
+    )
     assertTrue(credentialStore.deleted)
     assertTrue(policyCache.cleared)
   }
@@ -164,7 +197,9 @@ class DeviceProtectionSyncManagerTest {
     credentialExpiresAt = expiresAt,
   )
 
-  private fun payload(deviceId: String = "device-1") = PolicySnapshotPayload(
+  private fun payload(
+    deviceId: String = "device-1",
+  ) = PolicySnapshotPayload(
     policyId = "policy-1",
     familyId = "family-1",
     childProfileId = "child-1",
@@ -194,66 +229,115 @@ class DeviceProtectionSyncManagerTest {
     ),
   )
 
-  private fun signedPolicyJson(payload: PolicySnapshotPayload): String {
-    val signature = Signature.getInstance(SignedPolicyVerifier.SIGNATURE_ALGORITHM)
-    signature.initSign(keyPair.private)
-    signature.update(PolicySnapshotCanonicalizer.canonicalBytes(payload))
-    val snapshot = SignedPolicySnapshot(
-      keyId = "prod-2026-q4",
-      algorithm = SignedPolicyVerifier.SIGNATURE_ALGORITHM,
-      payload = payload,
-      signature = Base64.getEncoder().encodeToString(signature.sign()),
+  private fun signedPolicyJson(
+    payload: PolicySnapshotPayload,
+  ): String {
+    val signature = Signature.getInstance(
+      SignedPolicyVerifier.SIGNATURE_ALGORITHM,
     )
-    return JSONObject()
-      .put("signedSnapshot", snapshot.toJson())
-      .toString()
+    signature.initSign(keyPair.private)
+    signature.update(
+      PolicySnapshotCanonicalizer.canonicalBytes(payload),
+    )
+
+    val encodedSignature = Base64.getEncoder().encodeToString(
+      signature.sign(),
+    )
+
+    return """
+      {
+        "signedSnapshot": {
+          "keyId": "prod-2026-q4",
+          "algorithm": "${SignedPolicyVerifier.SIGNATURE_ALGORITHM}",
+          "payload": ${payload.toJson()},
+          "signature": "$encodedSignature"
+        }
+      }
+    """.trimIndent()
   }
 
-  private fun SignedPolicySnapshot.toJson(): JSONObject {
-    return JSONObject()
-      .put("keyId", keyId)
-      .put("algorithm", algorithm)
-      .put("payload", payload.toJson())
-      .put("signature", signature)
+  private fun PolicySnapshotPayload.toJson(): String {
+    val categoriesJson = categories.joinToString(
+      prefix = "[",
+      postfix = "]",
+    ) {
+      "\"${escapeJson(it)}\""
+    }
+
+    val rulesJson = rules.joinToString(
+      prefix = "[",
+      postfix = "]",
+    ) {
+      it.toJson()
+    }
+
+    return """
+      {
+        "policyId": "${escapeJson(policyId)}",
+        "familyId": "${escapeJson(familyId)}",
+        "childProfileId": "${escapeJson(childProfileId)}",
+        "deviceId": "${escapeJson(deviceId)}",
+        "assignmentId": "${escapeJson(assignmentId)}",
+        "policyVersion": "${escapeJson(policyVersion)}",
+        "versionNumber": $versionNumber,
+        "issuedAt": "${escapeJson(issuedAt)}",
+        "effectiveAt": "${escapeJson(effectiveAt)}",
+        "expiresAt": ${expiresAt?.let { "\"${escapeJson(it)}\"" } ?: "null"},
+        "policyStatus": "${escapeJson(policyStatus)}",
+        "assignmentStatus": "${escapeJson(assignmentStatus)}",
+        "revoked": $revoked,
+        "controlLevel": "${escapeJson(controlLevel)}",
+        "locked": $locked,
+        "categories": $categoriesJson,
+        "rules": $rulesJson
+      }
+    """.trimIndent()
   }
 
-  private fun PolicySnapshotPayload.toJson(): JSONObject {
-    return JSONObject()
-      .put("policyId", policyId)
-      .put("familyId", familyId)
-      .put("childProfileId", childProfileId)
-      .put("deviceId", deviceId)
-      .put("assignmentId", assignmentId)
-      .put("policyVersion", policyVersion)
-      .put("versionNumber", versionNumber)
-      .put("issuedAt", issuedAt)
-      .put("effectiveAt", effectiveAt)
-      .put("expiresAt", expiresAt)
-      .put("policyStatus", policyStatus)
-      .put("assignmentStatus", assignmentStatus)
-      .put("revoked", revoked)
-      .put("controlLevel", controlLevel)
-      .put("locked", locked)
-      .put("categories", JSONArray(categories))
-      .put("rules", JSONArray(rules.map { it.toJson() }))
+  private fun PolicySnapshotRule.toJson(): String {
+    val thresholdJson = threshold?.toString() ?: "null"
+    val priorityJson = priority?.toString() ?: "null"
+
+    val platformScopeJson = platformScope.joinToString(
+      prefix = "[",
+      postfix = "]",
+    ) {
+      "\"${escapeJson(it)}\""
+    }
+
+    return """
+      {
+        "id": "${escapeJson(id)}",
+        "type": "${escapeJson(type)}",
+        "value": "${escapeJson(value)}",
+        "normalizedValue": "${escapeJson(normalizedValue)}",
+        "action": "${escapeJson(action)}",
+        "threshold": $thresholdJson,
+        "priority": $priorityJson,
+        "enabled": $enabled,
+        "platformScope": $platformScopeJson
+      }
+    """.trimIndent()
   }
 
-  private fun PolicySnapshotRule.toJson(): JSONObject {
-    return JSONObject()
-      .put("id", id)
-      .put("type", type)
-      .put("value", value)
-      .put("normalizedValue", normalizedValue)
-      .put("action", action)
-      .put("threshold", threshold)
-      .put("priority", priority)
-      .put("enabled", enabled)
-      .put("platformScope", JSONArray(platformScope))
+  private fun escapeJson(value: String): String {
+    return value
+      .replace("\\", "\\\\")
+      .replace("\"", "\\\"")
+      .replace("\b", "\\b")
+      .replace("\u000C", "\\f")
+      .replace("\n", "\\n")
+      .replace("\r", "\\r")
+      .replace("\t", "\\t")
   }
 
   private fun keyPair(): KeyPair {
-    val generator = KeyPairGenerator.getInstance(SignedPolicyVerifier.KEY_ALGORITHM)
-    generator.initialize(ECGenParameterSpec("secp256r1"))
+    val generator = KeyPairGenerator.getInstance(
+      SignedPolicyVerifier.KEY_ALGORITHM,
+    )
+    generator.initialize(
+      ECGenParameterSpec("secp256r1"),
+    )
     return generator.generateKeyPair()
   }
 
@@ -268,12 +352,24 @@ class DeviceProtectionSyncManagerTest {
       savedCredential = credential
     }
 
-    override fun load(now: Instant): DeviceCredentialLoadResult {
-      val credential = current ?: return DeviceCredentialLoadResult(DeviceCredentialLoadStatus.MISSING)
+    override fun load(
+      now: Instant,
+    ): DeviceCredentialLoadResult {
+      val credential = current
+        ?: return DeviceCredentialLoadResult(
+          DeviceCredentialLoadStatus.MISSING,
+        )
+
       if (credential.expiredAt(now)) {
-        return DeviceCredentialLoadResult(DeviceCredentialLoadStatus.EXPIRED)
+        return DeviceCredentialLoadResult(
+          DeviceCredentialLoadStatus.EXPIRED,
+        )
       }
-      return DeviceCredentialLoadResult(DeviceCredentialLoadStatus.PRESENT, credential)
+
+      return DeviceCredentialLoadResult(
+        DeviceCredentialLoadStatus.PRESENT,
+        credential,
+      )
     }
 
     override fun delete() {
@@ -321,8 +417,14 @@ class DeviceProtectionSyncManagerTest {
   ) : DeviceProtectionApi {
     var requestedCredential = ""
 
-    override fun redeemEnrollment(input: RedeemEnrollmentInput): DeviceEnrollmentResult {
-      return enrollment ?: throw DeviceProtectionApiException(400, "invalid enrollment")
+    override fun redeemEnrollment(
+      input: RedeemEnrollmentInput,
+    ): DeviceEnrollmentResult {
+      return enrollment
+        ?: throw DeviceProtectionApiException(
+          400,
+          "invalid enrollment",
+        )
     }
 
     override fun fetchPolicySigningKeysJson(): String {
@@ -330,7 +432,9 @@ class DeviceProtectionSyncManagerTest {
       return keysJson
     }
 
-    override fun fetchDevicePolicyJson(deviceCredential: String): String {
+    override fun fetchDevicePolicyJson(
+      deviceCredential: String,
+    ): String {
       requestedCredential = deviceCredential
       policyException?.let { throw it }
       return policyJson
