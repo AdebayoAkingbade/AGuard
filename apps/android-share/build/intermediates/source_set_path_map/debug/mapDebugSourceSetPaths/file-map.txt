@@ -1,7 +1,0 @@
-ai.aguard.android.share.android-share-pngs-0 /Users/akingbacrown/Desktop/personal/a_filter/apps/android-share/build/generated/res/pngs/debug
-ai.aguard.android.share.android-share-resValues-1 /Users/akingbacrown/Desktop/personal/a_filter/apps/android-share/build/generated/res/resValues/debug
-ai.aguard.android.share.android-share-packageDebugResources-2 /Users/akingbacrown/Desktop/personal/a_filter/apps/android-share/build/intermediates/incremental/debug/packageDebugResources/merged.dir
-ai.aguard.android.share.android-share-packageDebugResources-3 /Users/akingbacrown/Desktop/personal/a_filter/apps/android-share/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
-ai.aguard.android.share.android-share-debug-4 /Users/akingbacrown/Desktop/personal/a_filter/apps/android-share/build/intermediates/merged_res/debug/mergeDebugResources
-ai.aguard.android.share.android-share-debug-5 /Users/akingbacrown/Desktop/personal/a_filter/apps/android-share/src/debug/res
-ai.aguard.android.share.android-share-main-6 /Users/akingbacrown/Desktop/personal/a_filter/apps/android-share/src/main/res

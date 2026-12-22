@@ -1,9 +1,0 @@
-R_DEF: Internal format may change without notice
-local
-string accessibility_service_description
-string accessibility_service_label
-string app_name
-string keyboard_service_label
-style AGuardShareTheme
-xml aguard_accessibility_service
-xml aguard_keyboard_method
